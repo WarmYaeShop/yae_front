@@ -1,0 +1,172 @@
+// Shared by the four game pages. Prices are authoritative for both methods.
+const methodDrafts = { login: {}, uid: {} };
+let catalogReady = false;
+
+function readSavedMethod() {
+    const previous = loadCartState(GAME_NAME);
+    for (const method of ['login', 'uid']) {
+        const saved = loadCartState(GAME_NAME + ':' + method);
+        methodDrafts[method] = saved?.cart || (previous?.method === method ? previous.cart : {});
+    }
+    // Copy a legacy cart before a switch can replace the active-method record.
+    if (previous && Object.hasOwn(methodDrafts, previous.method)) {
+        const key = 'saved_cart_' + GAME_NAME + ':' + previous.method;
+        try {
+            if (!localStorage.getItem(key) && Object.keys(previous.cart).length) {
+                localStorage.setItem(key, JSON.stringify(previous));
+            }
+        } catch {}
+    }
+    return previous?.method === 'uid' ? 'uid' : 'login';
+}
+
+function saveMethodCart() {
+    if (!catalogReady) return;
+    methodDrafts[currentMethod] = cart;
+    saveCartState(GAME_NAME + ':' + currentMethod, currentMethod, cart);
+    // Keep the active method, even when its own cart is empty.
+    try {
+        localStorage.setItem('saved_cart_' + GAME_NAME, JSON.stringify({
+            method: currentMethod, cart, ts: Date.now()
+        }));
+    } catch {}
+}
+
+function availableItems(items) {
+    const prices = serverPrices[currentMethod] || {};
+    return Object.fromEntries(Object.entries(items || {}).filter(([name, qty]) =>
+        Object.hasOwn(prices, name) && Number(prices[name]) > 0 &&
+        Number.isSafeInteger(qty) && qty > 0
+    ));
+}
+
+function switchMethod(method) {
+    if (method === currentMethod || checkoutBusy || !Object.hasOwn(methodDrafts, method)) return;
+    prevStep();
+    showMethod(method);
+}
+
+function showMethod(method) {
+    currentMethod = method;
+    document.getElementById('method-switcher').classList.toggle('uid-active', method === 'uid');
+    for (const name of ['login', 'uid']) {
+        document.getElementById('btn-' + name).classList.toggle('active', method === name);
+        document.getElementById('form-' + name).classList.toggle('active', method === name);
+    }
+    if (catalogReady) {
+        cart = availableItems(methodDrafts[method]);
+        renderCurrentCatalog();
+        updateCartUI();
+    }
+}
+
+function renderCurrentCatalog() {
+    if (Object.values(serverPrices[currentMethod] || {}).some(price => Number(price) > 0)) {
+        renderProducts();
+        return;
+    }
+    const grid = document.getElementById('products-grid');
+    grid.classList.remove('grouped');
+    grid.innerHTML = '<p class="cat-unavailable">Сейчас для этого способа нет доступных товаров.</p>';
+    const other = currentMethod === 'uid' ? 'login' : 'uid';
+    if (Object.values(serverPrices[other] || {}).some(price => Number(price) > 0)) {
+        const button = document.createElement('button');
+        button.className = 'method-btn';
+        button.textContent = other === 'login' ? 'Смотреть товары по входу' : 'Смотреть товары по UID';
+        button.addEventListener('click', () => switchMethod(other));
+        grid.appendChild(button);
+    }
+}
+
+async function catalogJSON(path) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    try {
+        const response = await fetch('/api/' + path, {signal: controller.signal});
+        if (!response.ok) {
+            const error = new Error(path + ' HTTP ' + response.status);
+            error.status = response.status;
+            throw error;
+        }
+        return await response.json();
+    } finally {
+        clearTimeout(timeout);
+    }
+}
+
+function loadCatalogDetails() {
+    // productIcon() retains this object's reference in the current search/filter.
+    const files = PRODUCT_IMAGES[GAME_NAME] = {};
+    catalogJSON('product_images').then(images => {
+        Object.assign(files, images[GAME_NAME]);
+        const iconFor = productIcon(GAME_NAME, getIcon);
+        for (const card of document.querySelectorAll('#products-grid .product-card')) {
+            const name = decodeURIComponent(card.querySelector('.buy-btn').dataset.name);
+            if (files[name]) card.querySelector('.product-icon').innerHTML = iconFor(name);
+        }
+    }).catch(console.warn);
+    catalogJSON('category_icons').then(icons => {
+        CATEGORY_ICONS = icons;
+        for (const tab of document.querySelectorAll('.cat-tab:not([data-cat="__all"])')) {
+            tab.firstChild.textContent = catLabel(decodeURIComponent(tab.dataset.cat)) + ' ';
+        }
+    }).catch(console.warn);
+    catalogJSON('product_meta').then(meta => {
+        PRODUCT_META = meta;
+        if (catalogReady && meta[GAME_NAME]) {
+            // The provisional flat list has no category tabs or search field.
+            const focus = document.activeElement.closest('#products-grid button');
+            renderCurrentCatalog();
+            updateCartUI();
+            if (focus?.dataset.name) {
+                const selector = focus.classList.contains('minus-btn') ? '.minus-btn' : '.buy-btn';
+                document.querySelector(selector + '[data-name="' + CSS.escape(focus.dataset.name) + '"]')?.focus({preventScroll: true});
+            }
+        }
+    }).catch(console.warn);
+}
+
+async function requestPrices() {
+    try {
+        return await catalogJSON('prices');
+    } catch (error) {
+        if (error.status && error.status < 500) throw error;
+        return catalogJSON('prices');
+    }
+}
+
+async function fetchPrices() {
+    const grid = document.getElementById('products-grid');
+    grid.textContent = 'Загружаем товары…';
+    try {
+        const [prices, discounts] = await Promise.all([
+            requestPrices(), catalogJSON('discounts').catch(() => ({}))
+        ]);
+        if (!prices[GAME_NAME]) throw new Error('Missing game prices');
+        serverPrices = prices[GAME_NAME];
+        DISCOUNTS_DATA = discounts;
+    } catch (error) {
+        console.warn(error);
+        grid.innerHTML = '<div>Не удалось загрузить цены. <button type="button">Повторить</button></div>';
+        grid.querySelector('button').addEventListener('click', fetchPrices, {once: true});
+        hidePreloader();
+        return;
+    }
+    const reorder = consumeReorder(GAME_NAME);
+    if (reorder?.items) {
+        if (Object.hasOwn(methodDrafts, reorder.method)) currentMethod = reorder.method;
+        methodDrafts[currentMethod] = reorder.items;
+    }
+    catalogReady = true;
+    showMethod(currentMethod);
+    hidePreloader();
+    if (reorder?.items && Object.keys(cart).length) {
+        toast('Товары из прошлого заказа добавлены в корзину 🛒', 'success');
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    showMethod(readSavedMethod());
+    loadCatalogDetails();
+    fetchPrices();
+});

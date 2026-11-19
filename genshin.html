@@ -120,6 +120,7 @@
                 <button class="method-btn" id="btn-uid" onclick="switchMethod('uid')"><svg class="ic ic-in" aria-hidden="true"><use href="#ic-bolt"></use></svg>По UID (Мгновенно)</button>
             </div>
 
+            <p style="margin:8px 0 16px;color:#d8c3e0;font-size:14px">По входу понадобятся данные аккаунта. По UID — игровой ID и сервер.</p>
             <div class="section-label">2. Выберите товары</div>
             <div class="products-grid" id="products-grid"></div>
         </div>
@@ -242,6 +243,7 @@
 
     <script>renderFooter();</script>
     <script src="main.js"></script>
+    <script src="game-catalog.js?v=2"></script>
 
     <script>
         // --- ЛОГИКА КОНКРЕТНО ЭТОЙ ИГРЫ (Корзина) ---
@@ -252,7 +254,7 @@
         let currentContact = 'tg'; 
         let serverPrices = { "login": {}, "uid": {} };
         let cart = {};
-        const __savedCart = loadCartState('Genshin Impact');
+        const GAME_NAME = 'Genshin Impact';
 
         function switchContact(method) {
             currentContact = method;
@@ -262,40 +264,6 @@
             else { switcher.classList.remove('vk-active'); input.placeholder = "Ваш @username"; }
             document.getElementById('btn-contact-tg').classList.toggle('active', method === 'tg');
             document.getElementById('btn-contact-vk').classList.toggle('active', method === 'vk');
-        }
-
-        async function fetchPrices() {
-            try {
-                const response = await fetch('/api/prices');
-                if (response.ok) {
-                    const data = await response.json();
-                    if (data["Genshin Impact"]) { serverPrices = data["Genshin Impact"]; }
-                }
-            } catch (err) { console.warn("⚠️ Не удалось подключиться к серверу."); }
-            await loadProductMeta();
-            renderProducts();
-            updateCartUI();
-            const ro = consumeReorder('Genshin Impact');
-            if (ro && ro.items) {
-                const applyRo = () => {
-                    cart = {};
-                    const p = serverPrices[currentMethod] || {};
-                    Object.keys(ro.items).forEach(n => { if (p[n]) cart[n] = ro.items[n]; });
-                    updateCartUI();
-                    if (Object.keys(cart).length) toast('Товары из прошлого заказа добавлены в корзину 🛒', 'success');
-                };
-                if (ro.method && ro.method !== currentMethod) { switchMethod(ro.method); setTimeout(applyRo, 340); }
-                else applyRo();
-            } else if (__savedCart && Object.keys(__savedCart.cart || {}).length) {
-                // Восстанавливаем корзину после перезагрузки страницы
-                const applySaved = () => {
-                    const p = serverPrices[currentMethod] || {};
-                    Object.keys(__savedCart.cart).forEach(n => { if (p[n]) cart[n] = __savedCart.cart[n]; });
-                    updateCartUI();
-                };
-                if (__savedCart.method && __savedCart.method !== currentMethod) { switchMethod(__savedCart.method); setTimeout(applySaved, 340); }
-                else applySaved();
-            }
         }
 
         function getIcon(name) {
@@ -342,31 +310,6 @@
             renderGroupedProducts('products-grid', serverPrices, currentMethod, 'Genshin Impact', getIcon, gemName, DISCOUNTS);
         }
 
-        function switchMethod(method) {
-            if (method === currentMethod) return;
-            currentMethod = method;
-            const switcher = document.getElementById('method-switcher');
-            if (method === 'uid') switcher.classList.add('uid-active'); else switcher.classList.remove('uid-active');
-            document.getElementById('btn-login').classList.toggle('active', method === 'login');
-            document.getElementById('btn-uid').classList.toggle('active', method === 'uid');
-            document.getElementById('form-login').classList.toggle('active', method === 'login');
-            document.getElementById('form-uid').classList.toggle('active', method === 'uid');
-            cart = {};
-            const grid = document.getElementById('products-grid');
-            grid.style.transition = 'transform 0.28s ease, opacity 0.28s ease';
-            grid.style.transform = 'translateX(-60px)';
-            grid.style.opacity = '0';
-            setTimeout(() => {
-                renderProducts(); updateCartUI();
-                grid.style.transition = 'none';
-                grid.style.transform = 'translateX(60px)';
-                void grid.offsetWidth; // форсим перерисовку, чтобы въезд пошёл справа
-                grid.style.transition = 'transform 0.28s ease, opacity 0.28s ease';
-                grid.style.transform = 'translateX(0)';
-                grid.style.opacity = '1';
-            }, 280);
-        }
-
         function flyToCart(button) {
             // Корзина за экраном (телефон) — лепесток летит к плавающей кнопке корзины
             const header = document.getElementById('cart-header');
@@ -402,7 +345,7 @@
         }
 
         function updateCartUI() {
-            saveCartState('Genshin Impact', currentMethod, cart);
+            saveMethodCart();
             const container = document.getElementById('cart-items-container');
             const totalEl = document.getElementById('cart-total-price');
             const totalElCheckout = document.getElementById('checkout-total-price');
@@ -555,7 +498,7 @@
             } catch (err) { alert("Ошибка при соединении с сервером."); btn.innerText = originalText; btn.disabled = false; btn.classList.remove('btn-loading'); checkoutBusy = false; }
         }
 
-        document.addEventListener('DOMContentLoaded', fetchPrices);
+
     </script>
 </body>
 </html>

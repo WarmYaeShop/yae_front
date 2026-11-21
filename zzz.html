@@ -250,7 +250,7 @@
 
         function getIcon(name) {
             const n = name.toLowerCase();
-            const imgIcon = (src, emoji) => `<img src="images/${src}" loading="lazy" onerror="this.outerHTML='${emoji}'" style="width: 130px; height: 130px; object-fit: contain; filter: drop-shadow(0 0 15px rgba(255, 126, 179, 0.6)); margin-top: -10px;" alt="">`;
+            const imgIcon = (src, emoji, directory = 'images') => `<img src="${directory}/${src}" loading="lazy" onerror="this.outerHTML='${emoji}'" style="width: 130px; height: 130px; object-fit: contain; filter: drop-shadow(0 0 15px rgba(255, 126, 179, 0.6)); margin-top: -10px;" alt="">`;
             if (n.includes('все паки монохромов')) return imgIcon('zzz_all.webp', '💎');
             if (n.includes('6480 монохромов')) return imgIcon('zzz_6480.webp', '💎');
             if (n.includes('3280 монохромов')) return imgIcon('zzz_3280.webp', '💎');
@@ -260,7 +260,7 @@
             if (n.includes('премиальный')) return imgIcon('zzz_bp_premium.webp', '🌟');
             if (n.includes('продвинутый')) return imgIcon('zzz_bp_regular.webp', '📜');
             if (n.includes('подписка')) return imgIcon('zzz_sub.webp', '🎟️');
-            if (n.includes('добро пожаловать')) return imgIcon('zzz_welcome.webp', '🗃️');
+            if (n.includes('добро пожаловать')) return imgIcon('zzz_welcome.webp', '🗃️', 'static/images');
             if (n.includes('пропуск')) return '📜';
             return '💎';
         }

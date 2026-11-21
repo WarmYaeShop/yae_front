@@ -268,9 +268,10 @@
             if (n.includes('медаль')) return imgIcon('hsr_bp_premium.webp', '🌟');
             if (n.includes('слава')) return imgIcon('hsr_bp_regular.webp', '📜');
             if (n.includes('пропуск')) return imgIcon('hsr_pass.webp', '🎟️');
-            if (n.includes('помощь освоению')) return imgIcon('hsr_set1.webp', '🎁');
-            if (n.includes('особый билет')) return imgIcon('hsr_set3.webp', '🎫');
-            if (n.includes('набор')) return imgIcon('hsr_set2.webp', '🎁');
+            if (n.includes('помощь освоению')) return imgIcon('hsr_set1.webp', '🎁', 'static/images');
+            if (n.includes('особый билет')) return imgIcon('hsr_set3.webp', '🎫', 'static/images');
+            if (n.includes('выгодный набор')) return imgIcon('hsr_set2.webp', '🎁', 'static/images');
+            if (n.includes('набор')) return '🎁';
             return '✨';
         }
 

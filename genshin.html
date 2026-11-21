@@ -243,7 +243,7 @@
 
     <script>renderFooter();</script>
     <script src="main.js"></script>
-    <script src="game-catalog.js?v=2"></script>
+    <script src="game-catalog.js?v=3"></script>
 
     <script>
         // --- ЛОГИКА КОНКРЕТНО ЭТОЙ ИГРЫ (Корзина) ---
@@ -268,10 +268,10 @@
 
         function getIcon(name) {
             const n = name.toLowerCase();
-            const crystalImg = (src, alt) => `<img src="images/${src}" loading="lazy" onerror="this.onerror=null;this.src='images/crystal_980.webp'" style="width: 130px; height: 130px; object-fit: contain; filter: drop-shadow(0 0 15px rgba(255, 126, 179, 0.6)); margin-top: -10px;" alt="${alt}">`;
+            const crystalImg = (src, alt, directory = 'images') => `<img src="${directory}/${src}" loading="lazy" onerror="this.onerror=null;this.src='images/crystal_980.webp'" style="width: 130px; height: 130px; object-fit: contain; filter: drop-shadow(0 0 15px rgba(255, 126, 179, 0.6)); margin-top: -10px;" alt="${alt}">`;
             const imgIcon = (src, alt) => `<img src="images/${src}" loading="lazy" onerror="this.onerror=null;this.outerHTML='${alt}'" style="width: 130px; height: 130px; object-fit: contain; filter: drop-shadow(0 0 15px rgba(255, 126, 179, 0.6)); margin-top: -10px;" alt="">`;
             // Кристаллы — от большего к меньшему (иначе "1980" ловится в "980")
-            if (n.includes('все паки кристаллов')) return crystalImg('crystal_6480.webp', 'all');
+            if (n.includes('все паки кристаллов')) return crystalImg('genshin_crystals_all.webp', 'Все паки кристаллов', 'static/images');
             if (n.includes('6480 кристаллов') || n.includes('6480 сотворения')) return crystalImg('crystal_6480.webp', '6480');
             if (n.includes('3280 кристаллов') || n.includes('3280 сотворения')) return crystalImg('crystal_3280.webp', '3280');
             if (n.includes('1980 кристаллов') || n.includes('1980 сотворения')) return crystalImg('crystal_1980.webp', '1980');

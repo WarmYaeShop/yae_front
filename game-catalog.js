@@ -99,6 +99,10 @@ function loadCatalogDetails() {
     const files = PRODUCT_IMAGES[GAME_NAME] = {};
     catalogJSON('product_images').then(images => {
         Object.assign(files, images[GAME_NAME]);
+        // The shop removed the leading emoji from this product after its art was assigned.
+        if (GAME_NAME === 'Genshin Impact' && files['💠 Все паки кристаллов']) {
+            files['Все паки кристаллов'] ??= files['💠 Все паки кристаллов'];
+        }
         const iconFor = productIcon(GAME_NAME, getIcon);
         for (const card of document.querySelectorAll('#products-grid .product-card')) {
             const name = decodeURIComponent(card.querySelector('.buy-btn').dataset.name);

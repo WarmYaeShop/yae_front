@@ -67,11 +67,16 @@ function renderCurrentCatalog() {
     }
     const grid = document.getElementById('products-grid');
     grid.classList.remove('grouped');
-    grid.innerHTML = '<p class="cat-unavailable">Сейчас для этого способа нет доступных товаров.</p>';
+    const hoyoverseUID = currentMethod === 'uid' &&
+        ['Genshin Impact', 'Honkai: Star Rail', 'Zenless Zone Zero'].includes(GAME_NAME);
+    grid.innerHTML = '<p class="cat-unavailable" role="status"></p>';
+    grid.firstElementChild.textContent = hoyoverseUID
+        ? 'Из-за правил HoYoverse пополнение по UID в нашем магазине временно недоступно. Мы работаем над тем, чтобы его вернуть.'
+        : 'Сейчас для этого способа нет доступных товаров.';
     const other = currentMethod === 'uid' ? 'login' : 'uid';
     if (Object.values(serverPrices[other] || {}).some(price => Number(price) > 0)) {
         const button = document.createElement('button');
-        button.className = 'method-btn';
+        button.className = 'method-return';
         button.textContent = other === 'login' ? 'Смотреть товары по входу' : 'Смотреть товары по UID';
         button.addEventListener('click', () => switchMethod(other));
         grid.appendChild(button);
@@ -161,6 +166,9 @@ async function fetchPrices() {
         if (Object.hasOwn(methodDrafts, reorder.method)) currentMethod = reorder.method;
         methodDrafts[currentMethod] = reorder.items;
     }
+    const uidAvailable = Object.values(serverPrices.uid || {}).some(price => Number(price) > 0);
+    const uidLabel = document.getElementById('uid-availability');
+    if (uidLabel) uidLabel.textContent = uidAvailable ? '(мгновенно)' : '(пока недоступно)';
     catalogReady = true;
     showMethod(currentMethod);
     hidePreloader();

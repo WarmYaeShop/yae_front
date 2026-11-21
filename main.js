@@ -1192,6 +1192,11 @@ function catLabel(cat) {
     const ic = CATEGORY_ICONS[cat];
     return ic ? (ic + ' ' + cat) : cat;
 }
+// The price list and existing carts can still contain the original spelling.
+function productDisplayName(name) {
+    return name === 'Ообый выгодный набор' ? 'Особый выгодный набор' : name;
+}
+
 function productCardHTML(name, price, icon, nameDecorator, discounts) {
     // Экранируем ' для JS-строки и " для HTML-атрибута (иначе товары с кавычками в названии не кладутся в корзину)
     const safeName = name.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
@@ -1203,7 +1208,8 @@ function productCardHTML(name, price, icon, nameDecorator, discounts) {
         badge = `<div class="discount-badge">-${disc}%</div>`;
         priceHtml = `<span class="old-price">${oldP} ₽</span>${price} ₽`;
     }
-    const disp = nameDecorator ? nameDecorator(name) : name;
+    const displayName = productDisplayName(name);
+    const disp = nameDecorator ? nameDecorator(displayName) : _escHtml(displayName);
     return `<div class="product-card">${badge}
         <div class="product-info-top"><div class="product-icon">${icon}</div><div class="product-name">${disp}</div></div>
         <div class="product-info-bottom">
@@ -1271,7 +1277,7 @@ function renderGroupedProducts(gridId, serverPrices, method, game, getIconRaw, n
 
     grid.classList.add('grouped');
     const searchBox = `<label class="prod-search-wrap">${icon('search', 'prod-search-ic')}<input class="prod-search" id="prod-search" type="search" placeholder="Поиск товара…" autocomplete="off" oninput="searchProducts(this.value)"></label>`;
-    const chips = searchBox + `<div class="cat-tabs"><button class="cat-tab active" data-cat="__all" onclick="filterCategory(this)">Все <span class="cat-count">${allNow.length}</span></button>` +
+    const chips = searchBox + `<button type="button" class="category-toggle" aria-expanded="false" aria-controls="catalog-categories" onclick="this.setAttribute('aria-expanded', this.getAttribute('aria-expanded') !== 'true')">Категория <strong>Все</strong></button><div class="cat-tabs" id="catalog-categories"><button class="cat-tab active" data-cat="__all" onclick="filterCategory(this)">Все <span class="cat-count">${allNow.length}</span></button>` +
         order.map(c => {
             const cnt = groups[c].filter(availNow).length;
             const badge = cnt > 0 ? `<span class="cat-count">${cnt}</span>` : `<span class="cat-count cat-locked">${otherLabel}</span>`;
@@ -1293,7 +1299,7 @@ function searchProducts(query) {
         return;
     }
     // Ищем по ВСЕМ доступным товарам, независимо от выбранной категории
-    const items = ctx.allNow.filter(n => n.toLowerCase().includes(q));
+    const items = ctx.allNow.filter(n => productDisplayName(n).toLowerCase().includes(q) || n.toLowerCase().includes(q));
     grid.innerHTML = items.length
         ? items.map(n => productCardHTML(n, ctx.cur[n], ctx.getIcon(n), ctx.nameDecorator, ctx.discounts)).join('')
         : `<div class="cat-unavailable">😔 Ничего не нашлось по запросу «${_escHtml(q)}»</div>`;
@@ -1307,6 +1313,12 @@ function filterCategory(el) {
     document.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
     el.classList.add('active');
     const cat = (el.dataset.cat && el.dataset.cat !== '__all') ? decodeURIComponent(el.dataset.cat) : '__all';
+    const toggle = document.querySelector('.category-toggle');
+    if (toggle) {
+        toggle.querySelector('strong').textContent = cat === '__all' ? 'Все' : cat;
+        if (el === document.activeElement && toggle.offsetWidth) toggle.focus({preventScroll: true});
+        toggle.setAttribute('aria-expanded', 'false');
+    }
     const grid = document.getElementById('prod-grid-main');
     if (!grid) return;
     grid.style.opacity = '0';

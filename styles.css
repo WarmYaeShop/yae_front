@@ -312,6 +312,7 @@ input:-webkit-autofill:active {
 
 /* === Cookie-баннер === */
 .cookie-banner {
+    visibility: hidden; box-sizing: border-box;
     position: fixed; bottom: 16px; left: 50%;
     transform: translateX(-50%) translateY(180%);
     max-width: 680px; width: calc(100% - 28px);
@@ -322,7 +323,7 @@ input:-webkit-autofill:active {
     box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 1900;
     opacity: 0; transition: transform 0.45s cubic-bezier(0.25,0.8,0.25,1), opacity 0.45s;
 }
-.cookie-banner.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+.cookie-banner.show { visibility: visible; transform: translateX(-50%) translateY(0); opacity: 1; }
 .cookie-banner span { color: #d8c3e0; font-size: 13px; line-height: 1.5; }
 .cookie-banner .ck-short { display: none; }
 .cookie-banner a { color: #ff7eb3; }
@@ -333,11 +334,16 @@ input:-webkit-autofill:active {
 .cookie-banner button:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(179,0,179,0.4); }
 /* Телефон: узкая полоска у нижнего края вместо карточки на треть экрана */
 @media (max-width: 560px) {
-    .cookie-banner { bottom: 8px; width: calc(100% - 16px); padding: 9px 10px 9px 12px; gap: 10px; border-radius: 12px; }
-    .cookie-banner span { font-size: 11px; line-height: 1.35; }
+    .cookie-banner { bottom: calc(8px + env(safe-area-inset-bottom, 0px)); width: calc(100% - 2 * max(10px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px))); padding: 9px 10px 9px 12px; gap: 10px; border-radius: 12px; }
+    .cookie-banner span { min-width: 0; overflow-wrap: anywhere; font-size: 12px; line-height: 1.35; }
     .cookie-banner .ck-long { display: none; }
     .cookie-banner .ck-short { display: inline; }
-    .cookie-banner button { padding: 8px 14px; font-size: 13px; border-radius: 9px; }
+    .cookie-banner button { min-height: 44px; padding: 8px 14px; font-size: 13px; border-radius: 9px; }
+}
+
+@media (max-width: 600px) {
+    body .legal { margin: 16px 12px; padding: 20px 16px; overflow-wrap: anywhere; }
+    body .legal h1 { font-size: clamp(23px, 6vw, 30px); }
 }
 
 /* === ПРЕЛОАДЕР (заставка загрузки) === */
@@ -660,7 +666,7 @@ header {
 /* --- Боковое меню --- */
 .side-menu {
     position: fixed; top: 0; right: -380px;
-    width: 330px; height: 100vh;
+    width: min(330px, 100%); height: 100vh;
     height: 100dvh; /* на телефоне учитывает адресную строку */
     /* Своя прокрутка: на невысоких экранах пункты не влезают. contain — свайп
        не «проваливается» на страницу под меню */
@@ -766,6 +772,9 @@ header {
     -webkit-overflow-scrolling: touch;
 }
 .modal-overlay.active .custom-modal { transform: translateY(0); }
+@media (max-width: 600px), (max-height: 750px) {
+    .modal-overlay .custom-modal { box-sizing: border-box; }
+}
 /* Крестик прилипает к верху при скролле модалки — всегда под рукой */
 .close-modal-btn {
     position: sticky; top: 0; float: right; z-index: 5;
@@ -934,7 +943,8 @@ body::after {
     background: radial-gradient(ellipse at 50% 38%, transparent 55%, rgba(8, 5, 14, 0.5) 100%);
 }
 /* Модалки и попапы — поверх виньетки/зерна, чтобы оставались чистыми */
-.modal-overlay, .side-menu, .cookie-banner, #toast-box { z-index: 2000; }
+.modal-overlay, .side-menu, #toast-box { z-index: 2000; }
+.menu-overlay { z-index: 1950; }
 
 /* Эконом/слабые ПК: премиум-слои и шайн выключаем — производительность важнее */
 body.low-end-mode #fx-grain,

@@ -79,6 +79,14 @@ main {
 .game-header img { width: 90px; height: 90px; border-radius: 20px; object-fit: cover; box-shadow: 0 0 20px rgba(255, 126, 179, 0.2); }
 .game-header h1 { margin: 0; font-size: 32px; background: linear-gradient(90deg, #fff, #ff7eb3); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
 
+.game-intro-short, .category-toggle { display: none; }
+#uid-availability { white-space: nowrap; }
+#products-grid .method-return {
+    grid-column: 1 / -1; justify-self: center; min-height: 44px; padding: 10px 18px;
+    border: 1px solid #ff7eb3; border-radius: 12px; background: transparent;
+    color: #ff9fc6; font: inherit; font-weight: 700; cursor: pointer;
+}
+
 /* --- Переключатель метода --- */
 .method-switch {
     position: relative; display: flex;
@@ -274,7 +282,27 @@ body.low-end-mode .prod-grid .product-card { animation: none; }
    Префикс body: у страниц игр свои <style> с теми же классами идут ПОСЛЕ этого
    файла и иначе перебивали мобильные размеры. */
 @media (max-width: 600px) {
-    body main { padding-left: 12px; padding-right: 12px; }
+    body main { padding: 16px 12px 28px; }
+    body .game-header { padding: 12px; gap: 12px; margin-bottom: 16px; }
+    body .game-header img { width: 54px; height: 54px; border-radius: 12px; }
+    body .game-header h1 { font-size: 22px; line-height: 1.15; }
+    .game-intro-full { display: none; }
+    .game-intro-short { display: block; margin: 4px 0 0; color: #d8c3e0; font-size: 13px; line-height: 1.35; }
+    body .method-switch { margin-bottom: 10px; }
+    body .method-switch .method-btn { padding: 9px 5px; min-height: 44px; font-family: inherit; font-size: 14px; line-height: 1.25; }
+    #uid-availability { font-size: 12px; }
+    .category-toggle {
+        display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px;
+        margin: 0 0 12px; padding: 8px 13px; border: 1px solid #473450; border-radius: 12px;
+        background: #1d1724; color: #d8c3e0; font: inherit; font-size: 14px; cursor: pointer;
+    }
+    .category-toggle strong { margin-left: auto; color: #ffb9d6; text-align: right; }
+    .category-toggle::after { content: ''; width: 7px; height: 7px; flex-shrink: 0; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+    .category-toggle[aria-expanded="true"]::after { transform: rotate(225deg); }
+    .category-toggle[aria-expanded="false"] + .cat-tabs { display: none; }
+    .cat-tabs { gap: 6px; margin-bottom: 12px; }
+    .cat-tab { min-height: 44px; }
+    .prod-search-wrap { margin-bottom: 8px; }
     body .products-grid, body .prod-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
     body .product-card { padding: 16px 12px 14px; border-radius: 18px; }
     body .product-icon { font-size: 42px; margin-bottom: 8px; }

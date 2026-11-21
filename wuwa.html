@@ -19,8 +19,8 @@
     <link rel="preload" href="/static/fonts/marckscript-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/static/fonts/grandstander-yae.woff" as="font" type="font/woff" crossorigin>
     <link rel="preload" href="/static/fonts/roboto-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="game-styles.css">
+    <link rel="stylesheet" href="styles.css?v=20261121m">
+    <link rel="stylesheet" href="game-styles.css?v=20261121m">
     <script src="components.js"></script>
     <style>
         /* --- СТИЛИ ДЛЯ КОРЗИНЫ И ТОВАРОВ --- */
@@ -112,7 +112,8 @@
                 <img src="images/wuwa.webp" alt="Wuthering Waves">
                 <div>
                     <h1>Wuthering Waves</h1>
-                    <p style="color: #d8c3e0; margin: 5px 0 0 0;">Пополнение Wuthering Waves по выгодным ценам с сохранением всех игровых бонусов: первое пополнение приходит <b style="color:#fff;">×2</b>, акции и подарки тоже работают — всё как в самой игре. Быстро и безопасно 🌸</p>
+                    <p class="game-intro-full" style="color: #d8c3e0; margin: 5px 0 0 0;">Пополнение Wuthering Waves по выгодным ценам с сохранением всех игровых бонусов: первое пополнение приходит <b style="color:#fff;">×2</b>, акции и подарки тоже работают — всё как в самой игре. Быстро и безопасно 🌸</p>
+                    <p class="game-intro-short">Луниты, подписка и боевой пропуск.</p>
                 </div>
             </div>
 
@@ -120,7 +121,7 @@
             <div class="method-switch" id="method-switcher">
                 <div class="method-switch-slider"></div>
                 <button class="method-btn active" id="btn-login" onclick="switchMethod('login')"><svg class="ic ic-in" aria-hidden="true"><use href="#ic-key"></use></svg>По Входу (Дешевле)</button>
-                <button class="method-btn" id="btn-uid" onclick="switchMethod('uid')"><svg class="ic ic-in" aria-hidden="true"><use href="#ic-bolt"></use></svg>По UID (Мгновенно)</button>
+                <button class="method-btn" id="btn-uid" onclick="switchMethod('uid')"><svg class="ic ic-in" aria-hidden="true"><use href="#ic-bolt"></use></svg>По UID <span id="uid-availability"></span></button>
             </div>
 
             <p style="margin:8px 0 16px;color:#d8c3e0;font-size:14px">По входу понадобятся данные аккаунта. По UID — игровой ID и сервер.</p>
@@ -232,8 +233,8 @@
     </main>
 
     <script>renderFooter();</script>
-    <script src="main.js"></script>
-    <script src="game-catalog.js?v=2"></script>
+    <script src="main.js?v=20261121m"></script>
+    <script src="game-catalog.js?v=20261121m"></script>
 
     <script>
         // --- ЛОГИКА КОНКРЕТНО ЭТОЙ ИГРЫ (Корзина) ---

@@ -71,6 +71,10 @@
             return r.json();
         }).then(function (d) {
             window.__imgMap = (d && d.images) || {};
+            // Only this upload had a white background. Future uploads keep their own URLs.
+            if (window.__imgMap['p_c4e8349e8b.webp'] === '/api/image/p_c4e8349e8b.webp?v=1790089365') {
+                window.__imgMap['p_c4e8349e8b.webp'] = '/static/images/genshin_granules_all.webp';
+            }
             sweep(document);
         }).catch(function () {
             if (attempt < 3) setTimeout(function () { loadImgMap(attempt + 1); }, 1500);

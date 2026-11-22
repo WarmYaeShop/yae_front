@@ -417,10 +417,17 @@ async function refreshOrdersList() {
     }
 
     try {
-        const res = await fetch('/api/orders/history');
+        const res = await fetch('/api/orders/history', { cache: 'no-store' });
+        if (res.status === 401) {
+            window.__ordersHistory = null;
+            container.innerHTML = '<p>Сессия истекла. Чтобы увидеть свои заказы, войдите снова тем же способом.</p><button class="auth-btn-primary" onclick="logout()">Выйти из старой сессии</button>';
+            return;
+        }
+        if (!res.ok) throw new Error('orders history unavailable');
         const data = await res.json();
+        if (!Array.isArray(data.orders)) throw new Error('invalid orders history');
         
-        if (data.orders && data.orders.length > 0) {
+        if (data.orders.length > 0) {
             window.__ordersHistory = data.orders;
             container.innerHTML = '';
             data.orders.forEach(o => {
@@ -1568,15 +1575,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (paidParam) {
         history.replaceState(null, '', location.pathname); // чистим ?paid из адреса
         if (paidParam === 'success') {
-            // Заказ оплачен — сохранённые корзины и промокод больше не нужны
-            ['Genshin Impact', 'Honkai: Star Rail', 'Wuthering Waves', 'Zenless Zone Zero']
-                .forEach(g => localStorage.removeItem('saved_cart_' + g));
-            localStorage.removeItem('promo_code_applied');
-            const txt = document.getElementById('order-success-text');
-            if (txt) txt.innerHTML = 'Оплата прошла успешно, заказ уже у менеджера! Пополнение по <b>UID</b> приходит в течение 15 минут, по входу — <b>15–30 минут</b> 💫';
-            showModal('order-success-modal');
-            const check = document.querySelector('#order-success-modal .success-check');
-            if (check) { check.classList.remove('play'); void check.offsetWidth; check.classList.add('play'); }
+            if (document.getElementById('payment-return-modal')) {
+                showModal('payment-return-modal');
+            } else {
+                toast('Вы вернулись из оплаты. Проверьте статус в «Моих заказах».', 'info');
+            }
         } else if (paidParam === 'fail') {
             toast('😔 Оплата не прошла. Попробуйте ещё раз — корзина сохранена. Если что, мы на связи в поддержке 💜', 'error');
         }

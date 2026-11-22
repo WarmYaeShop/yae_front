@@ -547,6 +547,16 @@ function renderHeader(isGamePage = false) {
         </div>
     </div>
 
+    <div class="modal-overlay" id="payment-return-modal" onclick="closeModal('payment-return-modal', event)">
+        <div class="custom-modal" onclick="event.stopPropagation()" style="max-width:420px; width:92%; text-align:center;">
+            <button class="close-modal-btn" aria-label="Закрыть" onclick="closeModal('payment-return-modal')">×</button>
+            <h2>Вы вернулись из оплаты</h2>
+            <p style="color:#d8c3e0; line-height:1.5; margin:12px 0 18px;">Статус заказа можно проверить в истории покупок. Если деньги списались, повторно оплачивать заказ не нужно.</p>
+            <button class="auth-btn-primary" onclick="closeModal('payment-return-modal'); openOrdersModal();">Мои заказы</button>
+            <button style="margin-top:12px; background:transparent; color:#ff9dc5; border:0; padding:8px; text-decoration:underline; cursor:pointer;" onclick="closeModal('payment-return-modal'); showModal('support-modal');">Написать в поддержку</button>
+        </div>
+    </div>
+
     <div class="modal-overlay" id="order-success-modal" onclick="closeModal('order-success-modal', event)">
         <div class="custom-modal" onclick="event.stopPropagation()" style="max-width: 420px; width: 92%; text-align:center;">
             <button class="close-modal-btn" onclick="closeModal('order-success-modal')">×</button>

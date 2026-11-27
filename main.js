@@ -855,33 +855,6 @@ function animateNumber(el, to, suffix = ' ₽') {
     requestAnimationFrame(tick);
 }
 
-// --- 3D-НАКЛОН КАРТОЧЕК ИГР ЗА МЫШКОЙ ---
-function initCardTilt() {
-    // 3D-наклон только на устройствах с настоящей мышью (тач не наклоняем)
-    if (!window.matchMedia || !window.matchMedia('(hover: hover)').matches) return;
-    document.querySelectorAll('.game-card').forEach(card => {
-        let raf = null, lastE = null;
-        card.addEventListener('mousemove', e => {
-            if (document.body.classList.contains('low-end-mode')) return;
-            lastE = e;
-            if (raf) return; // не чаще одного апдейта на кадр
-            raf = requestAnimationFrame(() => {
-                raf = null;
-                const r = card.getBoundingClientRect();
-                const x = (lastE.clientX - r.left) / r.width - 0.5;
-                const y = (lastE.clientY - r.top) / r.height - 0.5;
-                card.style.transition = 'transform 0.08s ease';
-                card.style.transform = `perspective(700px) rotateY(${x * 12}deg) rotateX(${-y * 12}deg) translateY(-8px) scale(1.03)`;
-            });
-        });
-        card.addEventListener('mouseleave', () => {
-            if (raf) { cancelAnimationFrame(raf); raf = null; }
-            card.style.transition = 'transform 0.4s ease';
-            card.style.transform = '';
-        });
-    });
-}
-
 // --- ПРОФИЛЬ И АВТОРИЗАЦИЯ ---
 function getCurrentUser() {
     return JSON.parse(localStorage.getItem('tg_user') || 'null') || JSON.parse(localStorage.getItem('email_user') || 'null');
@@ -1595,7 +1568,6 @@ document.addEventListener('DOMContentLoaded', () => {
     initAnnounce();
     applySiteContent();
     applySettings();
-    initCardTilt();
     initFloatingCartBtn();
 });
 // Пульс карточки товара розовым свечением при добавлении в корзину (премиум-микро)

@@ -68,22 +68,37 @@
         .game-card[href="/hsr"] { --portrait-origin: 60% 38%; }
         .game-card[href="/wuwa"] { --portrait-origin: 34% 42%; }
         .game-card[href="/zzz"] { --portrait-origin: 62% 56%; }
+        .portrait-art { position: relative; display: block; width: 100%; height: 100%; }
         @media (prefers-reduced-motion: no-preference) {
-            body:not(.low-end-mode) .game-card { transition: transform .22s ease-out, border-color .2s; }
-            body:not(.low-end-mode) .game-icon-container img { transform-origin: var(--portrait-origin, center); transition: transform .35s ease-out; }
-            body:not(.low-end-mode) .game-card:active { transform: scale(.985); }
-            /* Only use the matching eye frame with the original portrait selected in the shop bot. */
+            body:not(.low-end-mode) .game-card { transition: border-color .3s; }
+            body:not(.low-end-mode) .game-icon-container img { transform-origin: var(--portrait-origin, center); transition: transform .85s cubic-bezier(.22,.68,.24,1); }
+            /* The eyelid frames belong to this particular portrait. */
+            body:not(.low-end-mode) .blink-visible:has(> img[src$="Genshin_Impact.webp?v=1789767123"]) {
+                transform-origin: 52% 70%;
+                animation: paimon-sway 7.2s ease-in-out infinite;
+            }
             body:not(.low-end-mode) .blink-visible img[src$="Genshin_Impact.webp?v=1789767123"] + .paimon-blink {
                 position: absolute; pointer-events: none; left: 12.5%; top: 30.46875%; width: 25%; height: 25%;
-                background: url('/static/images/paimon-blink-v1.webp') center / 100% 100% no-repeat;
+                background: url('/static/images/paimon-eyelid-v2.webp') 0 0 / 1700% 100% no-repeat;
                 -webkit-mask-image: radial-gradient(ellipse, #000 66%, transparent 83%);
                 mask-image: radial-gradient(ellipse, #000 66%, transparent 83%);
-                animation: paimon-blink 5.4s linear infinite; opacity: 0;
+                animation: paimon-eyelid 6.4s linear infinite;
             }
         }
-        @keyframes paimon-blink { 0%, 27%, 30%, 100% { opacity: 0; } 27.65%, 29.2% { opacity: 1; } }
+        @keyframes paimon-sway {
+            0%, 100% { transform: scale(1.031) rotate(-.35deg); }
+            50% { transform: translate(.35%, -.65%) scale(1.043) rotate(.55deg); }
+        }
+        /* Brief close, softer reopen. The eye is painted in 17 successive poses. */
+        @keyframes paimon-eyelid {
+            0%, 42% { background-position-x: 0%; opacity: 0; }
+            42.35% { background-position-x: 0%; opacity: 1; animation-timing-function: steps(16, end); }
+            46%, 46.6% { background-position-x: 100%; opacity: 1; animation-timing-function: steps(16, end); }
+            52% { background-position-x: 0%; opacity: 1; }
+            52.35%, 100% { background-position-x: 0%; opacity: 0; }
+        }
         @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-            body:not(.low-end-mode) .game-card:hover { transform: translateY(-3px); border-color: #c084a8; }
+            body:not(.low-end-mode) .game-card:is(:hover, :focus-visible) { border-color: #c084a8; }
             body:not(.low-end-mode) .game-card:not([href="/genshin"]):is(:hover, :focus-visible) img { transform: scale(1.045); }
         }
 
@@ -201,7 +216,7 @@
 
         <div class="game-grid">
             <a class="game-card" href="/genshin">
-                <div class="game-icon-container"><img src="images/Genshin_Impact.webp" alt=""><span class="paimon-blink" aria-hidden="true"></span></div>
+                <div class="game-icon-container"><span class="portrait-art"><img src="images/Genshin_Impact.webp" alt=""><span class="paimon-blink" aria-hidden="true"></span></span></div>
                 <div class="game-name">Genshin Impact</div>
             </a>
             <a class="game-card" href="/hsr">
@@ -267,7 +282,7 @@
 
     <script>renderFooter();</script>
 
-    <script src="main.js?v=20261128b"></script>
+    <script src="main.js?v=20261128-motion2"></script>
     <script>
         // --- Карусель-баннер ---
         (function () {

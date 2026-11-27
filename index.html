@@ -60,13 +60,32 @@
 
         /* ИДЕАЛЬНОЕ ЦЕНТРИРОВАНИЕ КАРТОЧЕК ИГР */
         .game-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 25px; }
-        .game-card { position: relative; overflow: hidden; width: 220px; border: 1px solid transparent; background: linear-gradient(rgba(30,25,38,0.6), rgba(30,25,38,0.6)) padding-box, linear-gradient(145deg, #3a2b4d, #2a2036) border-box; border-radius: 20px; padding: 15px; text-align: center; transition: 0.3s; cursor: pointer; }
-        .game-card:hover { transform: translateY(-10px); background: linear-gradient(rgba(30,25,38,0.6), rgba(30,25,38,0.6)) padding-box, linear-gradient(145deg, #ff7eb3, #b300b3) border-box; box-shadow: 0 8px 26px rgba(255, 126, 179, 0.4); }
-        .game-card::after { content: ''; position: absolute; top: 0; left: 0; width: 55%; height: 100%; background: linear-gradient(100deg, transparent, rgba(255,255,255,0.09), transparent); transform: translateX(-170%) skewX(-14deg); pointer-events: none; z-index: 2; }
-        @media (hover: hover) { .game-card:hover::after { transition: transform 0.8s ease; transform: translateX(280%) skewX(-14deg); } }
-        .game-icon-container { width: 100%; aspect-ratio: 1 / 1; border-radius: 15px; overflow: hidden; margin-bottom: 15px; border: 1px solid #4a3b5d; background: linear-gradient(145deg, #241b31, #15101d); /* подложка, пока картинка грузится */ }
-        .game-icon-container img { width: 100%; height: 100%; object-fit: cover; }
-        .game-name { font-weight: bold; font-size: 16px; color: #ffffff; }
+        .game-card { position: relative; display: block; width: 220px; padding: 15px; overflow: hidden; border: 1px solid #403148; border-radius: 20px; background: linear-gradient(155deg, #28212f, #19151e); text-align: center; color: #fff; text-decoration: none; }
+        .game-card:focus-visible { outline: 2px solid #ffacd3; outline-offset: 4px; }
+        .game-icon-container { position: relative; width: 100%; aspect-ratio: 1; overflow: hidden; isolation: isolate; border: 1px solid #4a3b5d; border-radius: 15px; margin-bottom: 13px; background: #241b31; }
+        .game-icon-container img { display: block; width: 100%; height: 100%; object-fit: cover; }
+        .game-name { font-size: 16px; font-weight: 700; line-height: 1.25; letter-spacing: -.015em; }
+        .game-card[href="/hsr"] { --portrait-origin: 60% 38%; }
+        .game-card[href="/wuwa"] { --portrait-origin: 34% 42%; }
+        .game-card[href="/zzz"] { --portrait-origin: 62% 56%; }
+        @media (prefers-reduced-motion: no-preference) {
+            body:not(.low-end-mode) .game-card { transition: transform .22s ease-out, border-color .2s; }
+            body:not(.low-end-mode) .game-icon-container img { transform-origin: var(--portrait-origin, center); transition: transform .35s ease-out; }
+            body:not(.low-end-mode) .game-card:active { transform: scale(.985); }
+            /* Only use the matching eye frame with the original portrait selected in the shop bot. */
+            body:not(.low-end-mode) .blink-visible img[src$="Genshin_Impact.webp?v=1789767123"] + .paimon-blink {
+                position: absolute; pointer-events: none; left: 12.5%; top: 30.46875%; width: 25%; height: 25%;
+                background: url('/static/images/paimon-blink-v1.webp') center / 100% 100% no-repeat;
+                -webkit-mask-image: radial-gradient(ellipse, #000 66%, transparent 83%);
+                mask-image: radial-gradient(ellipse, #000 66%, transparent 83%);
+                animation: paimon-blink 5.4s linear infinite; opacity: 0;
+            }
+        }
+        @keyframes paimon-blink { 0%, 27%, 30%, 100% { opacity: 0; } 27.65%, 29.2% { opacity: 1; } }
+        @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+            body:not(.low-end-mode) .game-card:hover { transform: translateY(-3px); border-color: #c084a8; }
+            body:not(.low-end-mode) .game-card:not([href="/genshin"]):is(:hover, :focus-visible) img { transform: scale(1.045); }
+        }
 
         /* ИДЕАЛЬНЫЙ ЦЕНТРИРОВАННЫЙ FAQ С ПЛАВНОЙ АНИМАЦИЕЙ */
         .faq-section { max-width: 800px; margin: 80px auto 0; }
@@ -119,7 +138,7 @@
         @media (max-width: 600px) {
             .game-grid { gap: 12px; }
             .game-card { width: calc(50% - 6px); box-sizing: border-box; padding: 10px; }
-            .game-name { font-size: 13px; }
+            .game-name { font-size: 14px; }
         }
     </style>
     <script src="components.js"></script>
@@ -181,22 +200,22 @@
         </div>
 
         <div class="game-grid">
-            <div class="game-card" onclick="goToPage('/genshin')">
-                <div class="game-icon-container"><img src="images/Genshin_Impact.webp" alt="Genshin"></div>
+            <a class="game-card" href="/genshin">
+                <div class="game-icon-container"><img src="images/Genshin_Impact.webp" alt=""><span class="paimon-blink" aria-hidden="true"></span></div>
                 <div class="game-name">Genshin Impact</div>
-            </div>
-            <div class="game-card" onclick="goToPage('/hsr')">
-                <div class="game-icon-container"><img src="images/hsr.webp" alt="HSR"></div>
+            </a>
+            <a class="game-card" href="/hsr">
+                <div class="game-icon-container"><img src="images/hsr.webp" alt=""></div>
                 <div class="game-name">Honkai: Star Rail</div>
-            </div>
-            <div class="game-card" onclick="goToPage('/wuwa')">
-                <div class="game-icon-container"><img src="images/wuwa.webp" alt="WuWa"></div>
+            </a>
+            <a class="game-card" href="/wuwa">
+                <div class="game-icon-container"><img src="images/wuwa.webp" alt=""></div>
                 <div class="game-name">Wuthering Waves</div>
-            </div>
-            <div class="game-card" onclick="goToPage('/zzz')">
-                <div class="game-icon-container"><img src="images/zzz.png" alt="ZZZ"></div>
+            </a>
+            <a class="game-card" href="/zzz">
+                <div class="game-icon-container"><img src="images/zzz.png" alt=""></div>
                 <div class="game-name">Zenless Zone Zero</div>
-            </div>
+            </a>
         </div>
 
         <div class="stats-bar" style="justify-content: center;">
@@ -328,6 +347,25 @@
                 }, { rootMargin: '400px' });
                 io.observe(box);
             } else load();
+        })();
+
+        (() => {
+            const grid = document.querySelector('.game-grid');
+            grid.addEventListener('click', event => {
+                const link = event.target.closest('a.game-card');
+                if (!link || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || matchMedia('(prefers-reduced-motion: reduce)').matches || typeof goToPage !== 'function') return;
+                event.preventDefault();
+                goToPage(link.pathname);
+            });
+            const portrait = grid.querySelector('.paimon-blink').parentElement;
+            if (!('IntersectionObserver' in window)) return;
+            let visible = false;
+            const update = () => portrait.classList.toggle('blink-visible', visible && !document.hidden);
+            new IntersectionObserver(([entry]) => {
+                visible = entry.isIntersecting;
+                update();
+            }, {threshold: .25}).observe(portrait);
+            document.addEventListener('visibilitychange', update);
         })();
 
         // Свернуть/развернуть отзывы на главной (с плавной анимацией высоты)

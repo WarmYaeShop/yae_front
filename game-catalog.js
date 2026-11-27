@@ -100,6 +100,27 @@ async function catalogJSON(path) {
 }
 
 function loadCatalogDetails() {
+    // The prices response already contains the payable amounts. Discounts add visual labels.
+    catalogJSON('discounts').then(discounts => {
+        DISCOUNTS_DATA = discounts || {};
+        if (!catalogReady || !Object.keys(DISCOUNTS_DATA).length) return;
+        for (const card of document.querySelectorAll('#products-grid .product-card')) {
+            const name = decodeURIComponent(card.querySelector('.buy-btn').dataset.name);
+            const percent = DISCOUNTS_DATA[name];
+            if (!(percent > 0)) continue;
+
+            const price = serverPrices[currentMethod][name];
+            const priceLabel = card.querySelector('.product-price');
+            const badge = card.querySelector('.discount-badge') || document.createElement('div');
+            const oldPrice = priceLabel.querySelector('.old-price') || document.createElement('span');
+            badge.className = 'discount-badge';
+            badge.textContent = '-' + percent + '%';
+            oldPrice.className = 'old-price';
+            oldPrice.textContent = Math.round(price / (1 - percent / 100)) + ' ₽';
+            card.prepend(badge);
+            priceLabel.replaceChildren(oldPrice, price + ' ₽');
+        }
+    }).catch(console.warn);
     // productIcon() retains this object's reference in the current search/filter.
     const files = PRODUCT_IMAGES[GAME_NAME] = {};
     catalogJSON('product_images').then(images => {
@@ -148,12 +169,9 @@ async function fetchPrices() {
     const grid = document.getElementById('products-grid');
     grid.textContent = 'Загружаем товары…';
     try {
-        const [prices, discounts] = await Promise.all([
-            requestPrices(), catalogJSON('discounts').catch(() => ({}))
-        ]);
+        const prices = await requestPrices();
         if (!prices[GAME_NAME]) throw new Error('Missing game prices');
         serverPrices = prices[GAME_NAME];
-        DISCOUNTS_DATA = discounts;
     } catch (error) {
         console.warn(error);
         grid.innerHTML = '<div>Не удалось загрузить цены. <button type="button">Повторить</button></div>';
@@ -179,6 +197,6 @@ async function fetchPrices() {
 
 document.addEventListener('DOMContentLoaded', () => {
     showMethod(readSavedMethod());
-    loadCatalogDetails();
     fetchPrices();
+    loadCatalogDetails();
 });

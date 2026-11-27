@@ -3,15 +3,16 @@ from pathlib import Path
 import httpx
 from fastapi import FastAPI, Request, Response
 from fastapi.responses import FileResponse, RedirectResponse
-from fastapi.staticfiles import StaticFiles
 
 BASE_DIR = Path(__file__).parent
 API_URL = "http://localhost:8001"
 
 app = FastAPI()
 
-# Статика
-app.mount("/assets", StaticFiles(directory=BASE_DIR), name="static")
+PUBLIC_PAGES = {"index", "genshin", "hsr", "wuwa", "zzz", "offer", "privacy", "terms", "admin-panel", "404"}
+PUBLIC_FILES = {"main.js", "components.js", "game-catalog.js", "checkout-form.js", "sw.js", "styles.css",
+                "game-styles.css", "favicon.svg", "robots.txt", "sitemap.xml", "manifest.json"}
+PUBLIC_ASSET_TYPES = {".png", ".webp", ".jpg", ".jpeg", ".gif", ".svg", ".ico", ".woff", ".woff2"}
 
 
 @app.api_route(
@@ -55,8 +56,16 @@ def _cache_header(filename: str) -> str | None:
 
 @app.get("/{path:path}")
 async def static(path: str):
+    path = path.removeprefix("assets/")
     if not path:
         return FileResponse(BASE_DIR / "index.html")
+    parts = path.split("/")
+    page = path.removesuffix(".html")
+    asset = (parts[0] in ("static", "images") and
+             all(part and not part.startswith(".") for part in parts) and
+             Path(path).suffix.lower() in PUBLIC_ASSET_TYPES)
+    if page not in PUBLIC_PAGES and path not in PUBLIC_FILES and not asset:
+        return FileResponse(BASE_DIR / "404.html", status_code=404)
 
     # Чистые URL: /genshin.html → 301 на /genshin (одна каноничная ссылка)
     if path.endswith(".html"):

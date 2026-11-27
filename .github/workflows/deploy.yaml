@@ -22,7 +22,9 @@ jobs:
       - name: Deploy
         run: |
           rsync -az --delete \
-            --exclude=".git" \
-            --exclude=".github" \
+            --include='/images/***' --include='/static/***' \
+            --include='/*.html' --include='/*.css' --include='/*.js' \
+            --include='/robots.txt' --include='/sitemap.xml' \
+            --include='/favicon.svg' --include='/manifest.json' --exclude='*' \
             "${GITHUB_WORKSPACE}/" \
             "${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }}:~/yae_front"

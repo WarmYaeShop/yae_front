@@ -589,12 +589,6 @@ async function initAnnounce() {
 }
 
 // --- ЛОГИКА ТИКЕТОВ ---
-function getDeviceId() {
-    let id = localStorage.getItem('device_id');
-    if (!id) { id = 'dev_' + Math.random().toString(36).substr(2, 9); localStorage.setItem('device_id', id); }
-    return id;
-}
-
 function toggleTicketForm() {
     const form = document.getElementById('ticket-form-section');
     form.style.display = form.style.display === 'none' ? 'block' : 'none';
@@ -605,7 +599,6 @@ async function submitTicket() {
     if (!text.trim()) return alert('Пожалуйста, опишите проблему.');
     
     const tgUser = JSON.parse(localStorage.getItem('tg_user') || '{}');
-    const userIdent = tgUser.id ? String(tgUser.id) : getDeviceId();
     const firstName = tgUser.first_name || 'Гость';
 
     const btn = document.querySelector('#ticket-form-section button');
@@ -615,7 +608,7 @@ async function submitTicket() {
         const res = await fetch('/api/tickets/create', {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({ user_ident: userIdent, message: text, first_name: firstName })
+            body: JSON.stringify({ message: text, first_name: firstName })
         });
         const data = await res.json();
         if (data.status === 'success') {
@@ -633,11 +626,13 @@ async function loadTickets() {
     const container = document.getElementById('tickets-history');
     if (!container) return;
 
-    const tgUser = JSON.parse(localStorage.getItem('tg_user') || '{}');
-    const userIdent = tgUser.id ? String(tgUser.id) : getDeviceId();
-
     try {
-        const res = await fetch(`/api/tickets/history?user_ident=${userIdent}`);
+        const res = await fetch('/api/tickets/history');
+        if (res.status === 401) {
+            container.textContent = 'Сессия истекла. Войдите снова, чтобы увидеть обращения.';
+            return;
+        }
+        if (!res.ok) throw new Error('Ошибка загрузки обращений');
         const data = await res.json();
         
         if (data.tickets && data.tickets.length > 0) {
@@ -1101,7 +1096,7 @@ async function startTgLogin(btn) {
     if (btn) { btn.disabled = true; btn.innerHTML = 'Открываем Telegram…'; }
     try {
         const data = await (await fetch('/api/auth/tg_start', { method: 'POST' })).json();
-        if (!data.link || !data.code) throw new Error();
+        if (!data.link || !data.code || !data.poll_secret) throw new Error();
         if (win) win.location.href = data.link; else window.location.href = data.link;
         if (status) status.innerHTML = 'В Telegram нажмите «Старт». Ждём подтверждения…<br><a href="' + data.link + '" target="_blank" style="color:#ff7eb3;">Не открылось? Нажмите сюда</a>';
         clearInterval(_tgLoginTimer);
@@ -1111,7 +1106,11 @@ async function startTgLogin(btn) {
             // окно входа закрыли — прекращаем опрос
             if (!document.getElementById('auth-modal').classList.contains('active')) { clearInterval(_tgLoginTimer); return; }
             try {
-                const pd = await (await fetch('/api/auth/tg_poll?code=' + encodeURIComponent(data.code))).json();
+                const pd = await (await fetch('/api/auth/tg_poll', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ code: data.code, poll_secret: data.poll_secret })
+                })).json();
                 if (pd.status === 'authorized' && pd.token) {
                     clearInterval(_tgLoginTimer);
                     localStorage.setItem('tg_user', JSON.stringify(pd.user || {}));
@@ -1560,7 +1559,7 @@ async function applySiteContent() {
             m[i].l=1*new Date();k=e.createElement(t),a=e.getElementsByTagName(t)[0],
             k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
             (window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
-            ym(id, "init", { clickmap: true, trackLinks: true, accurateTrackBounce: true, webvisor: true });
+            ym(id, "init", { clickmap: true, trackLinks: true, accurateTrackBounce: true, webvisor: false });
         }
     }
 }

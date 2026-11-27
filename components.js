@@ -75,6 +75,10 @@
             if (window.__imgMap['p_c4e8349e8b.webp'] === '/api/image/p_c4e8349e8b.webp?v=1790089365') {
                 window.__imgMap['p_c4e8349e8b.webp'] = '/static/images/genshin_granules_all.webp';
             }
+            // This HSR upload contains a baked-in checkerboard. Later uploads still take precedence.
+            if (window.__imgMap['hsr_all.webp'] === '/api/image/hsr_all.webp?v=1789317213') {
+                delete window.__imgMap['hsr_all.webp'];
+            }
             sweep(document);
         }).catch(function () {
             if (attempt < 3) setTimeout(function () { loadImgMap(attempt + 1); }, 1500);

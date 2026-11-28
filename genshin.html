@@ -21,7 +21,7 @@
     <link rel="preload" href="/static/fonts/roboto-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="styles.css?v=20261121m">
     <link rel="stylesheet" href="game-styles.css?v=20261128-regions">
-    <script src="components.js?v=20261121g"></script>
+    <script src="components.js?v=20261128-order"></script>
     <style>
         /* --- СТИЛИ ДЛЯ КОРЗИНЫ И ТОВАРОВ --- */
         main { max-width: 1200px; margin: 0 auto; padding: 40px 20px; position: relative; z-index: 5; display: flex; align-items: flex-start; gap: 30px; }
@@ -219,15 +219,15 @@
                     <input type="checkbox" id="consent-input" style="margin-top:2px; flex-shrink:0; accent-color:#ff7eb3;">
                     <span>Я согласен с <a href="/privacy" target="_blank" style="color:#ff7eb3;">обработкой персональных данных</a></span>
                 </label>
-                <button class="checkout-btn" onclick="checkout()">Перейти к оплате</button>
+                <button class="checkout-btn" onclick="checkout()">Выбрать способ оплаты</button>
             </div>
         </div>
     </main>
 
     <script>renderFooter();</script>
-    <script src="main.js?v=20261128b"></script>
+    <script src="main.js?v=20261128-order"></script>
     <script src="game-catalog.js?v=20261128b"></script>
-    <script src="checkout-form.js?v=20261128-regions"></script>
+    <script src="checkout-form.js?v=20261128-order"></script>
 
     <script>
         // --- ЛОГИКА КОНКРЕТНО ЭТОЙ ИГРЫ (Корзина) ---
@@ -331,7 +331,6 @@
             saveMethodCart();
             const container = document.getElementById('cart-items-container');
             const totalEl = document.getElementById('cart-total-price');
-            const totalElCheckout = document.getElementById('checkout-total-price');
             const continueBtn = document.getElementById('btn-continue');
             
             document.querySelectorAll('.buy-btn').forEach(btn => { btn.innerText = 'В корзину'; btn.classList.remove('active-btn'); });
@@ -341,7 +340,7 @@
             
             if (cartKeys.length === 0) { 
                 container.innerHTML = '<div style="color: #a097b0; text-align: center; padding: 20px 0; font-style: italic;">Корзина пуста. Добавьте товары из каталога.</div>'; 
-                animateNumber(totalEl, 0); animateNumber(totalElCheckout, 0); continueBtn.disabled = true; return;
+                animateNumber(totalEl, 0); setCheckoutTotal(0); continueBtn.disabled = true; return;
             }
             
             continueBtn.disabled = false; 
@@ -366,7 +365,7 @@
                         </div>
                     </div>`;
             });
-            animateNumber(totalEl, totalSum); animateNumber(totalElCheckout, totalSum); 
+            animateNumber(totalEl, totalSum); setCheckoutTotal(totalSum);
         }
 
         let uidTimeout;
@@ -385,15 +384,6 @@
             }, 800);
         }
 
-        let checkoutBusy = false; // защита от двойного клика по «Перейти к оплате»
-        // Возврат с платёжки (кнопка «назад»): страница восстанавливается из bfcache
-        // с checkoutBusy=true и кнопкой «в загрузке» — сбрасываем, иначе кнопка виснет.
-        window.addEventListener('pageshow', function (e) {
-            if (!e.persisted) return;
-            checkoutBusy = false;
-            const b = document.querySelector('#step-details .checkout-btn');
-            if (b) { b.disabled = false; b.classList.remove('btn-loading'); b.innerText = 'Перейти к оплате'; }
-        });
         async function checkout() {
             if (checkoutBusy) return;
             if (Object.keys(cart).length === 0) { alert("Ваша корзина пуста! Добавьте хотя бы один товар."); return; }
@@ -413,7 +403,7 @@
             const useBalance = true; // скидка применяется автоматически
             const gameName = document.querySelector('.game-header h1').innerText;
 
-            const totalSum = parseInt(document.getElementById('checkout-total-price').innerText.replace(/\D/g, ''));
+            const totalSum = Number(document.getElementById('checkout-total-price').dataset.val);
             
             const payload = {
                 total_price: totalSum,
@@ -434,21 +424,7 @@
                 choose_method: true   // сервер пришлёт способы оплаты вместо готовой ссылки
             };
 
-            checkoutBusy = true;
-            const btn = document.querySelector('#step-details .checkout-btn');
-            const originalText = btn.innerText;
-            btn.classList.add('btn-loading'); btn.innerText = 'Оформляем заказ'; btn.disabled = true;
-
-            try {
-                const response = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-                const data = await response.json();
-                if (data.status === 'success') {
-                    localStorage.removeItem('promo_code_applied'); // промокод потрачен 
-                    if (data.payment_url) { window.location.href = data.payment_url; } else if (data.methods && data.methods.length) { cart = {}; updateCartUI(); prevStep(); btn.innerText = originalText; btn.disabled = false; btn.classList.remove('btn-loading'); checkoutBusy = false; openPayModal(data); } else { showOrderSuccess(currentMethod); cart = {}; updateCartUI(); prevStep(); btn.innerText = originalText; btn.disabled = false; btn.classList.remove('btn-loading'); checkoutBusy = false; }
-                } else { 
-                    toast(data.message || data.detail || "Не удалось оформить заказ. Попробуйте ещё раз.", "error"); btn.innerText = originalText; btn.disabled = false; btn.classList.remove('btn-loading'); checkoutBusy = false; 
-                }
-            } catch (err) { alert("Ошибка при соединении с сервером."); btn.innerText = originalText; btn.disabled = false; btn.classList.remove('btn-loading'); checkoutBusy = false; }
+            await submitCheckout(payload);
         }
 
 

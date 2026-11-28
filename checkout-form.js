@@ -94,6 +94,69 @@ async function nextStep() {
     }
     document.getElementById('step-cart').classList.remove('active');
     document.getElementById('step-details').classList.add('active');
+    refreshCheckoutButton();
+}
+
+let checkoutBusy = false;
+
+function setCheckoutTotal(amount) {
+    const total = document.getElementById('checkout-total-price');
+    total.dataset.val = amount;
+    total.textContent = _rub(amount);
+    refreshCheckoutButton();
+}
+
+function refreshCheckoutButton() {
+    const btn = document.querySelector('#step-details .checkout-btn');
+    const amount = Number(document.getElementById('checkout-total-price').dataset.val);
+    const possibleDiscount = getSessionToken() || localStorage.getItem('promo_code_applied');
+    let label = 'Выбрать способ оплаты';
+    if (Number.isFinite(amount) && amount > 0) {
+        label += ' · ' + _rub(amount) + (possibleDiscount ? ' до скидок' : '');
+    }
+    btn.textContent = checkoutBusy ? 'Оформляем заказ' : label;
+    btn.classList.toggle('btn-loading', checkoutBusy);
+    btn.disabled = checkoutBusy || !(amount > 0);
+}
+
+window.addEventListener('pageshow', event => {
+    if (!event.persisted) return;
+    checkoutBusy = false;
+    refreshCheckoutButton();
+});
+
+async function submitCheckout(payload) {
+    checkoutBusy = true;
+    refreshCheckoutButton();
+    let leavingPage = false;
+    try {
+        const response = await fetch('/api/checkout', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+        });
+        const data = await response.json();
+        if (!response.ok || data.status !== 'success') {
+            toast(data.message || data.detail || 'Не удалось оформить заказ. Попробуйте ещё раз.', 'error');
+            return;
+        }
+        localStorage.removeItem('promo_code_applied');
+        if (data.payment_url) {
+            leaveForPayment(data.payment_url, data.order_id, data.pay_token);
+            leavingPage = true;
+            return;
+        }
+        cart = {};
+        updateCartUI();
+        prevStep();
+        if (data.methods?.length) openPayModal(data);
+        else showPaymentConfirmation(data.order_id, data.pay_token);
+    } catch {
+        toast('Не удалось получить ответ на оформление заказа. Проверьте его статус перед повторной попыткой.', 'error');
+    } finally {
+        if (!leavingPage) {
+            checkoutBusy = false;
+            refreshCheckoutButton();
+        }
+    }
 }
 
 function readCheckoutFields(method) {

@@ -76,6 +76,7 @@ function showModal(id) {
 function closeModal(id, e) {
     if (!e || e.target.id === id || e.target.classList.contains('close-modal-btn')) {
         document.getElementById(id).classList.remove('active');
+        if (id === 'payment-return-modal') stopPaymentConfirmation();
         _unlockPageScroll();
     }
 }
@@ -257,9 +258,9 @@ function openPayModal(d) {
             </button>`;
     }).join('');
     choosePay(null);
-    _payTick();
     clearInterval(_payTimer);
     _payTimer = setInterval(_payTick, 1000);
+    _payTick();
     showModal('pay-modal');
 }
 // Способ выбирается явно — только после этого кнопка оплаты становится активной
@@ -317,7 +318,7 @@ async function payNow(btn) {
             body: JSON.stringify({ order_id: _pay.id, pay_token: _pay.token, method })
         });
         const data = await res.json();
-        if (data.payment_url) { window.location.href = data.payment_url; return; }
+        if (data.payment_url) { leaveForPayment(data.payment_url, _pay.id, _pay.token); return; }
         toast(data.message || data.detail || 'Не удалось создать ссылку на оплату', 'error');
     } catch (e) {
         toast('Ошибка соединения. Попробуйте ещё раз', 'error');
@@ -326,6 +327,14 @@ async function payNow(btn) {
     tiles.forEach(b => b.disabled = false);
     _payTick();
 }
+
+window.addEventListener('pageshow', event => {
+    if (!event.persisted || !_pay) return;
+    document.querySelectorAll('#pay-methods .pay-method').forEach(b => b.disabled = false);
+    document.getElementById('pay-go')?.classList.remove('loading');
+    choosePay(_pay.chosen);
+    _payTick();
+});
 // «Оплатить» в «Мои заказы» — то же окно выбора способа
 async function openPayForOrder(id, token, btn) {
     if (!confirm('Если вы УЖЕ оплатили этот заказ — не оплачивайте повторно: статус обновится сам в течение пары минут.\n\nПерейти к оплате?')) return;
@@ -361,7 +370,7 @@ async function repayOrder(id, btn, skipConfirm) {
             body: JSON.stringify({ order_id: id })
         });
         const data = await res.json();
-        if (data.payment_url) { window.location.href = data.payment_url; return; }
+        if (data.payment_url) { leaveForPayment(data.payment_url, id, data.pay_token); return; }
         toast(data.message || data.detail || 'Не удалось создать ссылку на оплату', 'error');
     } catch (e) {
         toast('Ошибка соединения. Попробуйте ещё раз', 'error');
@@ -379,14 +388,24 @@ function consumeReorder(gameName) {
 }
 
 // Трекер статуса: Оплата → Выполняется → Готово
-function orderTrackerHTML(status) {
+function orderStatusLabel(order, paidLabel = 'Оплата получена') {
+    if (order.status === 'Оплачен') {
+        return order.method === 'login' && order.manager_received === true ? 'Заказ у менеджера' : paidLabel;
+    }
+    return order.status || 'В обработке';
+}
+
+function orderTrackerHTML(order) {
+    const {status, method, manager_received} = order;
     // step: сколько шагов пройдено (0..3); fail — заказ отменён/ошибка
     let step = 0, fail = false;
-    if (status === 'Ожидает оплаты' || status === 'В обработке') step = 1;
-    else if (status === 'Оплачен') step = 2;
+    if (method === 'uid' && (status === 'Ожидает оплаты' || status === 'В обработке')) step = 1;
+    else if (status === 'Оплачен') step = (method === 'uid' || (method === 'login' && manager_received === true)) ? 2 : 1;
+    else if (status === 'Уточняем данные') step = 1;
     else if (status === 'Выполнен') step = 3;
     else if (status === 'Отменён' || status === 'Отменен' || status === 'Ошибка оплаты') { step = 1; fail = true; }
-    const labels = ['Оплата', 'Выполняется', 'Готово'];
+    const showHandoff = method === 'login' && (status !== 'Выполнен' || manager_received === true);
+    const labels = ['Оплата', showHandoff ? 'Передача менеджеру' : 'Выполнение', 'Готово'];
     const dots = labels.map((l, i) => {
         const done = !fail && step > i;
         const cls = fail && i === 0 ? 'ot-dot ot-fail' : (done ? 'ot-dot ot-done' : 'ot-dot');
@@ -450,10 +469,11 @@ async function refreshOrdersList() {
                                 <div style="color: #ff7eb3; font-weight: bold; font-size: 16px;">${o.total_price} ₽</div>
                             </div>
                             <div style="color: ${statusColor}; font-weight: bold; font-size: 13px; background: rgba(0,0,0,0.3); padding: 5px 10px; border-radius: 8px;">
-                                ${_escHtml(o.status || 'В обработке')}
+                                ${_escHtml(orderStatusLabel(o, 'Оплачен'))}
                             </div>
                         </div>
-                        ${orderTrackerHTML(o.status)}
+                        ${orderTrackerHTML(o)}
+                        ${o.status === 'Уточняем данные' ? '<p>' + paymentStatusMessage(o) + '</p>' : ''}
                         ${canPay && o.pay_expires_in ? `<div class="order-pay-left">${icon('clock', 'ic-in')}На оплату осталось ~${Math.max(1, Math.ceil(o.pay_expires_in / 60))} мин</div>` : ''}
                         ${canPay ? `<button onclick="${o.pay_token ? `openPayForOrder(${o.id}, '${o.pay_token}', this)` : `repayOrder(${o.id}, this)`}" style="margin-top: 12px; width: 100%; background: linear-gradient(90deg, #ff4dff, #b300b3); border: none; color: #fff; padding: 10px; border-radius: 9px; font-weight: bold; cursor: pointer; transition: 0.2s; box-shadow: 0 4px 12px rgba(255, 77, 255, 0.25);">${icon('card', 'ic-in ic-white')}Оплатить</button>` : ''}
                         ${canReorder ? `<button onclick="reorderById(${o.id})" style="margin-top: 12px; width: 100%; background: transparent; border: 1px solid #ff7eb3; color: #ff7eb3; padding: 9px; border-radius: 9px; font-weight: bold; cursor: pointer; transition: 0.2s;" onmouseover="this.style.background='rgba(255,126,179,0.12)'" onmouseout="this.style.background='transparent'">${icon('repeat', 'ic-in')}Заказать снова</button>` : ''}
@@ -922,6 +942,7 @@ async function applyPromoCode() {
         const data = await res.json();
         if (res.ok && data.valid) {
             localStorage.setItem('promo_code_applied', code);
+            if (typeof refreshCheckoutButton === 'function') refreshCheckoutButton();
             const discText = data.discount_type === 'percent'
                 ? `−${data.discount_value}%`
                 : `−${data.discount_value}₽`;
@@ -941,6 +962,7 @@ async function applyPromoCode() {
 }
 function clearPromoCode() {
     localStorage.removeItem('promo_code_applied');
+    if (typeof refreshCheckoutButton === 'function') refreshCheckoutButton();
     const input = document.getElementById('promo-code-input');
     const msg = document.getElementById('promo-apply-msg');
     if (input) input.value = '';
@@ -1033,6 +1055,7 @@ async function initCheckoutReferral() {
                 show = true;
             } else {
                 localStorage.removeItem('promo_code_applied'); // код протух — убираем
+                if (typeof refreshCheckoutButton === 'function') refreshCheckoutButton();
                 if (promoNote) promoNote.style.display = 'none';
             }
         } catch (e) {}
@@ -1048,7 +1071,7 @@ async function initCheckoutReferral() {
         try {
             const d = await (await fetch('/api/referral/info?code=' + encodeURIComponent(myCode))).json();
             if (tierNote && d.tier && d.tier.discount > 0) {
-                tierNote.innerHTML = `${d.tier.icon} Скидка статуса <b>${d.tier.name}</b> −${d.tier.discount}% уже учтена`;
+                tierNote.innerHTML = `${d.tier.icon} Скидка статуса <b>${d.tier.name}</b> −${d.tier.discount}% применится при расчёте заказа`;
                 tierNote.style.display = 'block'; show = true;
             } else if (tierNote) tierNote.style.display = 'none';
             if (balRow) balRow.style.display = 'none'; // баланс применяется автоматически, без чекбокса
@@ -1384,11 +1407,10 @@ function initFloatingCartBtn() {
     document.body.appendChild(btn);
 
     function updateBtn() {
-        const text = totalEl.innerText || '0';
-        const total = parseInt(text.replace(/\D/g, '')) || 0;
+        const total = Number(totalEl.dataset.val) || 0;
         btn.style.display = total > 0 ? 'flex' : 'none';
         const sumEl = document.getElementById('cfb-sum-text');
-        if (sumEl) sumEl.innerText = total + ' ₽';
+        if (sumEl) sumEl.innerText = _rub(total);
     }
 
     new MutationObserver(updateBtn).observe(totalEl, { childList: true, characterData: true, subtree: true });
@@ -1478,19 +1500,108 @@ function confetti() {
     }
 }
 
-// --- Окно «Заказ оформлен» (вместо конфетти) ---
-function showOrderSuccess(method) {
-    const txt = document.getElementById('order-success-text');
-    if (txt) {
-        if (method === 'uid') {
-            txt.innerHTML = 'Пополнение по <b>UID</b> придёт <b>в течение 15 минут</b> после поступления оплаты. Можно ни о чём не беспокоиться 💫';
-        } else {
-            txt.innerHTML = 'Вы выбрали пополнение <b>по входу</b> — наш менеджер свяжется с вами для входа в аккаунт. Обычно это занимает <b>15–30 минут</b>. Ожидайте 🌸';
-        }
+const paymentAttemptKey = 'payment_return_order';
+function leaveForPayment(url, orderId, token) {
+    try {
+        sessionStorage.setItem(paymentAttemptKey, JSON.stringify({
+            orderId: Number(orderId), token: token || '', saved: Date.now()
+        }));
+    } catch {}
+    window.location.href = url;
+}
+
+function returnPaymentToken(id) {
+    try {
+        const attempt = JSON.parse(sessionStorage.getItem(paymentAttemptKey) || 'null');
+        if (attempt && Date.now() - attempt.saved < 86400000 && attempt.orderId === id) return attempt.token;
+        if (attempt && Date.now() - attempt.saved >= 86400000) sessionStorage.removeItem(paymentAttemptKey);
+    } catch {}
+    return '';
+}
+
+let confirmationRequest = null;
+let confirmationTimer = null;
+function stopPaymentConfirmation() {
+    confirmationRequest?.abort();
+    confirmationRequest = null;
+    clearTimeout(confirmationTimer);
+    const url = new URL(location.href);
+    if (url.searchParams.has('paid')) {
+        url.searchParams.delete('paid');
+        url.searchParams.delete('order_id');
+        history.replaceState(history.state, '', url);
     }
-    showModal('order-success-modal');
-    const check = document.querySelector('#order-success-modal .success-check');
-    if (check) { check.classList.remove('play'); void check.offsetWidth; check.classList.add('play'); }
+}
+
+function paymentStatusMessage(order) {
+    if (order.status === 'Выполнен') return 'Ваш заказ выполнен. Спасибо за покупку!';
+    if (order.status === 'Оплачен') {
+        if (order.method === 'uid') return 'Пополнение по UID обычно приходит в течение 15 минут после оплаты.';
+        if (order.method === 'login' && order.manager_received === true) {
+            return 'Менеджер получил заказ и свяжется с вами по указанному контакту с учётом удобного вам времени.';
+        }
+        return 'Платёж подтверждён. Здесь появится обновление, когда заказ передадут дальше.';
+    }
+    if (order.status === 'Проверка оплаты') return 'Магазин проверяет платёж. Дождитесь обновления статуса.';
+    if (order.status === 'Уточняем данные') return 'Оплата получена. Напишите в поддержку, чтобы уточнить данные для выполнения заказа.';
+    return 'Если деньги списались, повторно оплачивать заказ не нужно. Статус можно уточнить в поддержке.';
+}
+
+function showPaymentConfirmation(orderId, token) {
+    confirmationRequest?.abort();
+    clearTimeout(confirmationTimer);
+    const title = document.getElementById('payment-return-title');
+    const description = document.getElementById('payment-return-text');
+    const id = Number(orderId);
+    const signedIn = !!getSessionToken();
+    document.getElementById('payment-return-orders').style.display = signedIn ? '' : 'none';
+    showModal('payment-return-modal');
+    if (!Number.isSafeInteger(id) || id <= 0 || (!token && !signedIn)) {
+        title.textContent = 'Вы вернулись из оплаты';
+        description.textContent = 'Статус оплаты пока неизвестен. Если деньги списались, повторно оплачивать заказ не нужно.';
+        return;
+    }
+    title.textContent = 'Проверяем оплату';
+    description.textContent = 'Запрашиваем статус заказа #S' + id + '.';
+    const controller = confirmationRequest = new AbortController();
+    let confirmed = false;
+    let delay = 4000;
+    async function refresh() {
+        try {
+            const res = await fetch('/api/orders/status', {
+                method: 'POST', cache: 'no-store', signal: controller.signal,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({order_id: id, pay_token: token || ''})
+            });
+            if (!res.ok) {
+                if ([401, 403, 404].includes(res.status)) {
+                    if (!controller.signal.aborted) {
+                        title.textContent = 'Статус заказа недоступен';
+                        description.textContent = 'Откройте сайт в той вкладке, где начали оплату, или обратитесь в поддержку.';
+                    }
+                    return;
+                }
+                throw new Error('status unavailable');
+            }
+            const order = await res.json();
+            if (controller.signal.aborted) return;
+            if (order.order_id !== id || !order.status) throw new Error('invalid order status');
+            title.textContent = orderStatusLabel(order);
+            description.textContent = 'Заказ #S' + id + '. ' + paymentStatusMessage(order);
+            confirmed = true;
+            if (order.status === 'Выполнен' || ['Отменён', 'Отменен'].includes(order.status) ||
+                (order.status === 'Оплачен' && order.method === 'login' && order.manager_received === true)) return;
+        } catch {
+            if (controller.signal.aborted) return;
+            if (!confirmed) {
+                title.textContent = 'Проверяем оплату';
+                description.textContent = 'Не удалось получить статус заказа #S' + id + '. Попробуем ещё раз автоматически.';
+            }
+        }
+        confirmationTimer = setTimeout(refresh, delay);
+        delay = Math.min(delay * 2, 20000);
+    }
+    refresh();
 }
 
 // --- Контент сайта (управляется через бота: заголовок, FAQ, значки, контакты) ---
@@ -1547,18 +1658,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (refParam) localStorage.setItem('ref_code', refParam.slice(0, 50));
 
     // Возврат с оплаты (success_url/fail_url платёжной системы: ?paid=success|fail)
-    const paidParam = new URLSearchParams(location.search).get('paid');
-    if (paidParam) {
-        history.replaceState(null, '', location.pathname); // чистим ?paid из адреса
-        if (paidParam === 'success') {
-            if (document.getElementById('payment-return-modal')) {
-                showModal('payment-return-modal');
-            } else {
-                toast('Вы вернулись из оплаты. Проверьте статус в «Моих заказах».', 'info');
-            }
-        } else if (paidParam === 'fail') {
-            toast('😔 Оплата не завершена. Если деньги списались, проверьте статус в «Моих заказах» перед новой попыткой.', 'error');
-        }
+    const params = new URLSearchParams(location.search);
+    if (['success', 'fail'].includes(params.get('paid')) && document.getElementById('payment-return-modal')) {
+        const id = Number(params.get('order_id'));
+        showPaymentConfirmation(id, returnPaymentToken(id));
     }
 
     const savedUser = localStorage.getItem('tg_user') || localStorage.getItem('email_user');

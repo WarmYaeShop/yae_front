@@ -557,25 +557,16 @@ function renderHeader(isGamePage = false) {
     <div class="modal-overlay" id="payment-return-modal" onclick="closeModal('payment-return-modal', event)">
         <div class="custom-modal" onclick="event.stopPropagation()" style="max-width:420px; width:92%; text-align:center;">
             <button class="close-modal-btn" aria-label="Закрыть" onclick="closeModal('payment-return-modal')">×</button>
-            <h2>Вы вернулись из оплаты</h2>
-            <p style="color:#d8c3e0; line-height:1.5; margin:12px 0 18px;">Статус заказа можно проверить в истории покупок. Если деньги списались, повторно оплачивать заказ не нужно.</p>
-            <button class="auth-btn-primary" onclick="closeModal('payment-return-modal'); openOrdersModal();">Мои заказы</button>
+            <div aria-live="polite">
+                <h2 id="payment-return-title">Проверяем оплату</h2>
+                <p id="payment-return-text" style="color:#d8c3e0; line-height:1.5; margin:12px 0 18px;"></p>
+            </div>
+            <button id="payment-return-orders" class="auth-btn-primary" onclick="closeModal('payment-return-modal'); openOrdersModal();">Мои заказы</button>
             <button style="margin-top:12px; background:transparent; color:#ff9dc5; border:0; padding:8px; text-decoration:underline; cursor:pointer;" onclick="closeModal('payment-return-modal'); showModal('support-modal');">Написать в поддержку</button>
         </div>
     </div>
 
-    <div class="modal-overlay" id="order-success-modal" onclick="closeModal('order-success-modal', event)">
-        <div class="custom-modal" onclick="event.stopPropagation()" style="max-width: 420px; width: 92%; text-align:center;">
-            <button class="close-modal-btn" onclick="closeModal('order-success-modal')">×</button>
-            <div class="success-check">
-                <svg viewBox="0 0 52 52"><circle class="sc-circle" cx="26" cy="26" r="24"/><path class="sc-tick" d="M14 27 l8 8 l16 -16"/></svg>
-            </div>
-            <h2 style="margin: 18px 0 8px;">Заказ успешно оформлен!</h2>
-            <p id="order-success-text" style="color:#d8c3e0; font-size:14px; line-height:1.6;"></p>
-            <p style="color:#a097b0; font-size:12.5px; line-height:1.6; margin-top:14px;">Если в течение указанного времени ничего не пришло — напишите в <b style="color:#ff7eb3; cursor:pointer; text-decoration:underline;" onclick="closeModal('order-success-modal'); showModal('support-modal');">поддержку</b>, и мы быстро поможем 💜</p>
-            <button class="auth-btn-primary" style="margin-top:20px;" onclick="closeModal('order-success-modal')">Отлично!</button>
-        </div>
-    </div>
+
 
     <div class="modal-overlay" id="announce-modal" onclick="closeModal('announce-modal', event)">
         <div class="custom-modal" onclick="event.stopPropagation()" style="max-width: 400px; width: 92%; text-align: center;">

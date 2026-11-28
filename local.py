@@ -10,7 +10,7 @@ API_URL = "http://localhost:8001"
 app = FastAPI()
 
 PUBLIC_PAGES = {"index", "genshin", "hsr", "wuwa", "zzz", "offer", "privacy", "terms", "admin-panel", "404"}
-PUBLIC_FILES = {"main.js", "components.js", "game-catalog.js", "checkout-form.js", "sw.js", "styles.css",
+PUBLIC_FILES = {"static/images/paimon-motion-v1.mp4", "main.js", "components.js", "game-catalog.js", "checkout-form.js", "sw.js", "styles.css",
                 "game-styles.css", "favicon.svg", "robots.txt", "sitemap.xml", "manifest.json"}
 PUBLIC_ASSET_TYPES = {".png", ".webp", ".jpg", ".jpeg", ".gif", ".svg", ".ico", ".woff", ".woff2"}
 

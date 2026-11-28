@@ -7,7 +7,41 @@ const checkoutFieldLabels = {
 const checkoutFieldLimits = {nickname: 128, uid: 64, login: 254, password: 256, code_time: 160, comment: 500};
 let checkoutSchemaRequest;
 
+function createServerPicker(method, servers) {
+    const group = document.createElement('fieldset');
+    group.className = 'checkout-servers ym-disable-keys ym-hide-content';
+    group.id = method + '-server';
+    const legend = document.createElement('legend');
+    legend.textContent = checkoutFieldLabels.server;
+    const options = document.createElement('div');
+    options.className = 'server-options';
+    const error = document.createElement('small');
+    error.id = group.id + '-error';
+    error.textContent = 'Выберите сервер вашего аккаунта.';
+    error.hidden = true;
+    for (const server of servers) {
+        const label = document.createElement('label');
+        const radio = document.createElement('input');
+        radio.type = 'radio';
+        radio.name = group.id;
+        radio.value = server;
+        radio.required = true;
+        const text = document.createElement('span');
+        text.textContent = server;
+        label.append(radio, text);
+        options.append(label);
+    }
+    group.append(legend, options, error);
+    group.addEventListener('change', () => {
+        error.hidden = true;
+        group.removeAttribute('aria-describedby');
+        group.removeAttribute('aria-invalid');
+    });
+    return group;
+}
+
 function createCheckoutField(method, field, servers) {
+    if (field === 'server') return createServerPicker(method, servers);
     let wrapper = document.createElement('div');
     wrapper.className = 'input-field';
     let input;
@@ -16,23 +50,16 @@ function createCheckoutField(method, field, servers) {
         input = document.getElementById('uid-input');
         wrapper = input.closest('.input-field');
     } else {
-        input = document.createElement(field === 'server' ? 'select' : 'input');
+        input = document.createElement('input');
         input.id = method + '-' + field;
         const label = document.createElement('label');
         label.textContent = checkoutFieldLabels[field];
         label.htmlFor = input.id;
         wrapper.append(label, input);
-        if (field === 'server') {
-            const placeholder = new Option('Выберите сервер', '', true, true);
-            placeholder.disabled = true;
-            input.add(placeholder);
-            for (const server of servers) input.add(new Option(server, server));
-        } else {
-            input.type = field === 'password' ? 'password' : 'text';
-            input.maxLength = checkoutFieldLimits[field];
-            if (field === 'password') input.autocomplete = 'off';
-            if (field === 'code_time') input.placeholder = 'Например, после 18:00 МСК';
-        }
+        input.type = field === 'password' ? 'password' : 'text';
+        input.maxLength = checkoutFieldLimits[field];
+        if (field === 'password') input.autocomplete = 'off';
+        if (field === 'code_time') input.placeholder = 'Например, после 18:00 МСК';
     }
     input.classList.add('ym-disable-keys', 'ym-hide-content');
     input.name = field;
@@ -73,7 +100,20 @@ function readCheckoutFields(method) {
     const form = document.querySelector('#form-' + method + ' [data-checkout-fields]');
     if (!form.dataset.ready) return null;
     const values = {};
-    for (const control of form.querySelectorAll('[name]')) {
+    for (const control of form.querySelectorAll('.checkout-servers, [name]:not([type="radio"])')) {
+        if (control.classList.contains('checkout-servers')) {
+            const selected = control.querySelector('input:checked');
+            if (!selected) {
+                const error = control.querySelector('small');
+                error.hidden = false;
+                control.setAttribute('aria-invalid', 'true');
+                control.setAttribute('aria-describedby', error.id);
+                control.querySelector('input')?.focus();
+                return null;
+            }
+            values.server = selected.value;
+            continue;
+        }
         const value = control.name === 'password' ? control.value : control.value.trim();
         if (control.required && !value) {
             toast('Заполните поле «' + checkoutFieldLabels[control.name] + '».', 'error');

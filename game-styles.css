@@ -368,6 +368,38 @@ body.low-end-mode .prod-grid .product-card { animation: none; }
 .contact-btn { flex: 1; padding: 6px 0; background: transparent; border: none; color: #d8c3e0; font-size: 12px; cursor: pointer; z-index: 2; transition: 0.3s; position: relative; }
 .contact-btn.active { color: white; font-weight: bold; }
 
+.checkout-servers { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+.checkout-servers legend { padding: 0; margin-bottom: 7px; color: #d8c3e0; font-size: 12px; font-weight: 700; }
+.server-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.server-options label { position: relative; display: flex; min-width: 0; cursor: pointer; }
+.server-options input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.server-options span {
+    box-sizing: border-box; display: flex; align-items: center; gap: 9px;
+    width: 100%; min-height: 44px; padding: 9px 12px; overflow-wrap: anywhere;
+    background: #1c1723; border: 1px solid #51435d; border-radius: 12px;
+    font: 500 14px/1.3 'Roboto', sans-serif; color: #e8dce9;
+}
+.server-options span::before {
+    content: ''; flex: 0 0 14px; width: 14px; height: 14px; box-sizing: border-box;
+    border-radius: 50%; border: 1px solid #a793b1;
+}
+.server-options input:checked + span { color: #fff2f5; background: #382535; border-color: #edabc4; }
+.server-options input:checked + span::before { background: #ffc4d7; border: 4px solid #382535; outline: 1px solid #ffc4d7; }
+.server-options input:focus-visible + span, .contact-switch .contact-btn:focus-visible {
+    outline: 2px solid #ffd1df; outline-offset: 2px;
+}
+.checkout-servers small { display: block; margin-top: 6px; color: #ffb6bd; }
+.checkout-servers small[hidden] { display: none; }
+@media (hover: hover) { .server-options label:hover span { border-color: #be8fa9; } }
+.contact-switch .contact-btn { min-height: 44px; border-radius: 7px; font-family: inherit; }
+@media (max-width: 600px) {
+    #step-details .input-field input { min-height: 44px; font-size: 16px; }
+}
+@media (forced-colors: active) {
+    .server-options input:checked + span { outline: 2px solid Highlight; }
+    .server-options input:checked + span::before { background: Highlight; forced-color-adjust: none; }
+}
+
 .warning-text { font-size: 11px; margin-top: 5px; line-height: 1.3; color: #ff4d4d; }
 .flying-cart-petal {
     position: fixed; width: 25px; height: 25px;

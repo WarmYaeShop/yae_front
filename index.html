@@ -84,22 +84,25 @@
 
         /* ИДЕАЛЬНОЕ ЦЕНТРИРОВАНИЕ КАРТОЧЕК ИГР */
         .game-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 25px; }
-        .game-card { position: relative; display: block; width: 220px; padding: 15px; overflow: hidden; border: 1px solid #403148; border-radius: 20px; background: linear-gradient(155deg, #28212f, #19151e); text-align: center; color: #fff; text-decoration: none; }
+        .game-card { display: block; width: 252px; border-radius: 20px; text-align: center; color: #fff; text-decoration: none; }
+        .game-card-face { box-sizing: border-box; height: 100%; padding: 15px; overflow: hidden; border: 1px solid #403148; border-radius: 20px; background: linear-gradient(155deg, #28212f, #19151e); pointer-events: none; }
         .game-card:focus-visible { outline: 2px solid #ffacd3; outline-offset: 4px; }
         .game-icon-container { position: relative; width: 100%; aspect-ratio: 1; overflow: hidden; isolation: isolate; border: 1px solid #4a3b5d; border-radius: 15px; margin-bottom: 13px; background: #241b31; }
         .game-icon-container img { display: block; width: 100%; height: 100%; object-fit: cover; }
         .game-name { font-size: 16px; font-weight: 700; line-height: 1.25; letter-spacing: -.015em; }
         .portrait-art { position: relative; display: block; width: 100%; height: 100%; }
-        @media (prefers-reduced-motion: no-preference) {
-            body:not(.low-end-mode) .game-card { transition: border-color .3s; }
-        }
         .portrait-art video {
             position: absolute; inset: 0; width: 100%; height: 100%;
             object-fit: cover; pointer-events: none; z-index: -1;
         }
         .portrait-art video.is-playing { z-index: 1; }
         @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-            body:not(.low-end-mode) .game-card:is(:hover, :focus-visible) { border-color: #c084a8; }
+            body:not(.low-end-mode) .game-card-face { transition: transform .32s ease-out, border-color .2s; }
+            body:not(.low-end-mode) .game-card:is(:hover, :focus-visible) .game-card-face { border-color: #c084a8; }
+            body:not(.low-end-mode) .game-card:hover .game-card-face {
+                transform: perspective(750px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+                transition-duration: .13s, .2s;
+            }
         }
 
         /* ИДЕАЛЬНЫЙ ЦЕНТРИРОВАННЫЙ FAQ С ПЛАВНОЙ АНИМАЦИЕЙ */
@@ -156,7 +159,8 @@
             .trust-badges .badge { flex-direction: column; align-items: center; text-align: center; overflow-wrap: anywhere; font-size: 12px; gap: 4px; }
             .trust-badges .ic { width: 13px; height: 13px; }
             .game-grid { gap: 12px; }
-            .game-card { width: calc(50% - 6px); box-sizing: border-box; padding: 10px; }
+            .game-card { width: calc(50% - 6px); }
+            .game-card-face { padding: 10px; }
             .game-name { font-size: 14px; }
         }
     </style>
@@ -220,40 +224,48 @@
 
         <div class="game-grid">
             <a class="game-card" href="/genshin">
-                <div class="game-icon-container">
-                    <span class="portrait-art">
-                        <img src="images/Genshin_Impact.webp" alt="">
-                        <video muted playsinline loop preload="none" aria-hidden="true" data-portrait="Genshin_Impact.webp?v=1789767123" data-src="/static/images/paimon-motion-v1.mp4"></video>
-                    </span>
+                <div class="game-card-face">
+                    <div class="game-icon-container">
+                        <span class="portrait-art">
+                            <img src="images/Genshin_Impact.webp" alt="">
+                            <video muted playsinline loop preload="none" aria-hidden="true" data-portrait="Genshin_Impact.webp?v=1789767123" data-src="/static/images/paimon-motion-v1.mp4"></video>
+                        </span>
+                    </div>
+                    <div class="game-name">Genshin Impact</div>
                 </div>
-                <div class="game-name">Genshin Impact</div>
             </a>
             <a class="game-card" href="/hsr">
-                <div class="game-icon-container">
-                    <span class="portrait-art">
-                        <img src="images/hsr.webp" alt="">
-                        <video muted playsinline loop preload="none" aria-hidden="true" data-portrait="hsr.webp?v=1789767187" data-src="/static/images/hsr-motion-v1.mp4"></video>
-                    </span>
+                <div class="game-card-face">
+                    <div class="game-icon-container">
+                        <span class="portrait-art">
+                            <img src="images/hsr.webp" alt="">
+                            <video muted playsinline loop preload="none" aria-hidden="true" data-portrait="hsr.webp?v=1789767187" data-src="/static/images/hsr-motion-v1.mp4"></video>
+                        </span>
+                    </div>
+                    <div class="game-name">Honkai: Star Rail</div>
                 </div>
-                <div class="game-name">Honkai: Star Rail</div>
             </a>
             <a class="game-card" href="/wuwa">
-                <div class="game-icon-container">
-                    <span class="portrait-art">
-                        <img src="images/wuwa.webp" alt="">
-                        <video muted playsinline loop preload="none" aria-hidden="true" data-portrait="wuwa.webp?v=1789767204" data-src="/static/images/wuwa-motion-v1.mp4"></video>
-                    </span>
+                <div class="game-card-face">
+                    <div class="game-icon-container">
+                        <span class="portrait-art">
+                            <img src="images/wuwa.webp" alt="">
+                            <video muted playsinline loop preload="none" aria-hidden="true" data-portrait="wuwa.webp?v=1789767204" data-src="/static/images/wuwa-motion-v1.mp4"></video>
+                        </span>
+                    </div>
+                    <div class="game-name">Wuthering Waves</div>
                 </div>
-                <div class="game-name">Wuthering Waves</div>
             </a>
             <a class="game-card" href="/zzz">
-                <div class="game-icon-container">
-                    <span class="portrait-art">
-                        <img src="images/zzz.png" alt="">
-                        <video muted playsinline loop preload="none" aria-hidden="true" data-portrait="zzz.png?v=1789767162" data-src="/static/images/zzz-motion-v1.mp4"></video>
-                    </span>
+                <div class="game-card-face">
+                    <div class="game-icon-container">
+                        <span class="portrait-art">
+                            <img src="images/zzz.png" alt="">
+                            <video muted playsinline loop preload="none" aria-hidden="true" data-portrait="zzz.png?v=1789767162" data-src="/static/images/zzz-motion-v1.mp4"></video>
+                        </span>
+                    </div>
+                    <div class="game-name">Zenless Zone Zero</div>
                 </div>
-                <div class="game-name">Zenless Zone Zero</div>
             </a>
         </div>
 
@@ -396,6 +408,30 @@
                 event.preventDefault();
                 goToPage(link.pathname);
             });
+            const tiltAllowed = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+            for (const card of grid.querySelectorAll('.game-card')) {
+                let frame = 0, x, y;
+                card.addEventListener('pointermove', event => {
+                    if (event.pointerType !== 'mouse' || !tiltAllowed.matches || document.body.classList.contains('low-end-mode')) return;
+                    x = event.clientX;
+                    y = event.clientY;
+                    if (frame) return;
+                    frame = requestAnimationFrame(() => {
+                        frame = 0;
+                        const bounds = card.getBoundingClientRect();
+                        card.style.setProperty('--tilt-x', ((.5 - (y - bounds.top) / bounds.height) * 10) + 'deg');
+                        card.style.setProperty('--tilt-y', (((x - bounds.left) / bounds.width - .5) * 10) + 'deg');
+                    });
+                });
+                function resetTilt() {
+                    cancelAnimationFrame(frame);
+                    frame = 0;
+                    card.style.removeProperty('--tilt-x');
+                    card.style.removeProperty('--tilt-y');
+                }
+                card.addEventListener('pointerleave', resetTilt);
+                card.addEventListener('pointercancel', resetTilt);
+            }
             const portraits = [...grid.querySelectorAll('.portrait-art')];
             if (!('IntersectionObserver' in window) || !portraits[0]?.querySelector('video')?.canPlayType('video/mp4')) return;
 

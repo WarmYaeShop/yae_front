@@ -409,6 +409,14 @@
                 video.addEventListener('playing', () => video.classList.toggle('is-playing', canAnimate(card)));
                 video.addEventListener('error', () => video.classList.remove('is-playing'));
                 video.addEventListener('pause', () => { if (video.paused) video.classList.remove('is-playing'); });
+                // WebKit can seek back to the first frame of a loop and leave it paused.
+                video.addEventListener('seeked', () => {
+                    const played = video.played;
+                    if (video.loop && video.paused && video.currentTime < .25 && played.length &&
+                        played.end(played.length - 1) >= video.duration - .3 && canAnimate(card)) {
+                        video.play().catch(() => video.classList.remove('is-playing'));
+                    }
+                });
                 // A new portrait uploaded by the operator takes priority over its old animation.
                 settings.observe(card.image, {attributes: true, attributeFilter: ['src']});
                 viewport.observe(card.element);

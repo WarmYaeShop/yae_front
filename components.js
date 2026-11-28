@@ -461,7 +461,9 @@ function renderHeader(isGamePage = false) {
 
     <div class="modal-overlay" id="auth-modal" onclick="closeModal('auth-modal', event)">
         <div class="custom-modal auth-card" onclick="event.stopPropagation()" style="max-width: 400px; width: 92%;">
-            <button class="close-modal-btn" onclick="closeModal('auth-modal')">×</button>
+            <div style="position: sticky; top: 0; z-index: 5; height: 0; display: flex; justify-content: flex-end;">
+                <button class="close-modal-btn" aria-label="Закрыть" onclick="closeModal('auth-modal')">×</button>
+            </div>
 
             <div id="auth-login-view">
                 <div class="auth-avatar">

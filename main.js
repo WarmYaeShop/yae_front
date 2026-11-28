@@ -276,6 +276,8 @@ function choosePay(id) {
     const go = document.getElementById('pay-go');
     if (!go) return;
     const m = _pay.methods.find(x => x.id === id);
+    const help = document.getElementById('pay-sbp-help');
+    if (help) help.hidden = !(m && (m.kind === 'sbp' || m.id === 'sbp' || m.id === 'p_sbp'));
     go.disabled = !m;
     go.classList.toggle('ready', !!m);
     go.innerHTML = m
@@ -452,8 +454,6 @@ async function refreshOrdersList() {
                             </div>
                         </div>
                         ${orderTrackerHTML(o.status)}
-                        ${o.status === 'Оплачен' ? '<p>Оплата получена 🌸 Заказ можно отслеживать здесь. Сохраните его номер для обращения в поддержку.</p>' : ''}
-                        ${o.status === 'Выполнен' ? '<p>Спасибо за выбор Yae Shop! Если нужна помощь, укажите номер заказа в поддержке.</p>' : ''}
                         ${canPay && o.pay_expires_in ? `<div class="order-pay-left">${icon('clock', 'ic-in')}На оплату осталось ~${Math.max(1, Math.ceil(o.pay_expires_in / 60))} мин</div>` : ''}
                         ${canPay ? `<button onclick="${o.pay_token ? `openPayForOrder(${o.id}, '${o.pay_token}', this)` : `repayOrder(${o.id}, this)`}" style="margin-top: 12px; width: 100%; background: linear-gradient(90deg, #ff4dff, #b300b3); border: none; color: #fff; padding: 10px; border-radius: 9px; font-weight: bold; cursor: pointer; transition: 0.2s; box-shadow: 0 4px 12px rgba(255, 77, 255, 0.25);">${icon('card', 'ic-in ic-white')}Оплатить</button>` : ''}
                         ${canReorder ? `<button onclick="reorderById(${o.id})" style="margin-top: 12px; width: 100%; background: transparent; border: 1px solid #ff7eb3; color: #ff7eb3; padding: 9px; border-radius: 9px; font-weight: bold; cursor: pointer; transition: 0.2s;" onmouseover="this.style.background='rgba(255,126,179,0.12)'" onmouseout="this.style.background='transparent'">${icon('repeat', 'ic-in')}Заказать снова</button>` : ''}
@@ -1483,9 +1483,9 @@ function showOrderSuccess(method) {
     const txt = document.getElementById('order-success-text');
     if (txt) {
         if (method === 'uid') {
-            txt.innerHTML = 'Пополнение по <b>UID</b> придёт <b>в течение 15 минут</b> после поступления оплаты. Статус можно проверить в «Моих заказах».';
+            txt.innerHTML = 'Пополнение по <b>UID</b> придёт <b>в течение 15 минут</b> после поступления оплаты. Можно ни о чём не беспокоиться 💫';
         } else {
-            txt.innerHTML = 'Вы выбрали пополнение <b>по входу</b>. Когда понадобится код, оператор свяжется с вами по контакту из заказа. Спасибо за выбор Yae Shop! 🌸';
+            txt.innerHTML = 'Вы выбрали пополнение <b>по входу</b> — наш менеджер свяжется с вами для входа в аккаунт. Обычно это занимает <b>15–30 минут</b>. Ожидайте 🌸';
         }
     }
     showModal('order-success-modal');

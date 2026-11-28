@@ -399,11 +399,12 @@ function renderHeader(isGamePage = false) {
             <button class="close-modal-btn" onclick="closeModal('pay-modal')">×</button>
             <div class="pay-status"><span class="pay-dot"></span>Ожидает оплаты</div>
             <h2 id="pay-title">Заказ оформлен</h2>
-            <p class="pay-sub">Выберите способ оплаты. Рядом указана сумма с комиссией <span class="pay-arrow">↓</span></p>
+            <p class="pay-sub">Остался один шаг — выберите, чем оплатить <span class="pay-arrow">↓</span></p>
             <div class="pay-methods" id="pay-methods"></div>
+            <p class="pay-note" id="pay-sbp-help" hidden>Если СБП не открывается, попробуйте открыть ссылку в Яндекс Браузере или временно отключить VPN.</p>
             <button class="pay-go" id="pay-go" disabled onclick="payNow(this)">Выберите способ оплаты</button>
             <div class="pay-timer" id="pay-timer"></div>
-            <p class="pay-note">Сохраните номер заказа — по нему поддержка найдёт покупку.<br>Если деньги уже списались, дождитесь подтверждения в «Моих заказах».</p>
+            <p class="pay-note">Окно можно закрыть — оплатить получится позже в «Мои заказы».<br>Если уже оплатили — не платите повторно: статус обновится сам.</p>
         </div>
     </div>
 
@@ -554,8 +555,8 @@ function renderHeader(isGamePage = false) {
     <div class="modal-overlay" id="payment-return-modal" onclick="closeModal('payment-return-modal', event)">
         <div class="custom-modal" onclick="event.stopPropagation()" style="max-width:420px; width:92%; text-align:center;">
             <button class="close-modal-btn" aria-label="Закрыть" onclick="closeModal('payment-return-modal')">×</button>
-            <h2>Проверить оплату заказа</h2>
-            <p style="color:#d8c3e0; line-height:1.5; margin:12px 0 18px;">Откройте «Мои заказы». Как только касса подтвердит платёж, там появится статус «Оплачен». Если деньги уже списались, дождитесь обновления.</p>
+            <h2>Вы вернулись из оплаты</h2>
+            <p style="color:#d8c3e0; line-height:1.5; margin:12px 0 18px;">Статус заказа можно проверить в истории покупок. Если деньги списались, повторно оплачивать заказ не нужно.</p>
             <button class="auth-btn-primary" onclick="closeModal('payment-return-modal'); openOrdersModal();">Мои заказы</button>
             <button style="margin-top:12px; background:transparent; color:#ff9dc5; border:0; padding:8px; text-decoration:underline; cursor:pointer;" onclick="closeModal('payment-return-modal'); showModal('support-modal');">Написать в поддержку</button>
         </div>
@@ -569,7 +570,7 @@ function renderHeader(isGamePage = false) {
             </div>
             <h2 style="margin: 18px 0 8px;">Заказ успешно оформлен!</h2>
             <p id="order-success-text" style="color:#d8c3e0; font-size:14px; line-height:1.6;"></p>
-            <p style="color:#a097b0; font-size:12.5px; line-height:1.6; margin-top:14px;">Если нужна помощь с заказом, укажите его номер и напишите в <b style="color:#ff7eb3; cursor:pointer; text-decoration:underline;" onclick="closeModal('order-success-modal'); showModal('support-modal');">поддержку</b>.</p>
+            <p style="color:#a097b0; font-size:12.5px; line-height:1.6; margin-top:14px;">Если в течение указанного времени ничего не пришло — напишите в <b style="color:#ff7eb3; cursor:pointer; text-decoration:underline;" onclick="closeModal('order-success-modal'); showModal('support-modal');">поддержку</b>, и мы быстро поможем 💜</p>
             <button class="auth-btn-primary" style="margin-top:20px;" onclick="closeModal('order-success-modal')">Отлично!</button>
         </div>
     </div>

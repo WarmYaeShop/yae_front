@@ -942,6 +942,11 @@ body::after {
     content: ''; position: fixed; inset: 0; z-index: 41; pointer-events: none;
     background: radial-gradient(ellipse at 50% 38%, transparent 55%, rgba(8, 5, 14, 0.5) 100%);
 }
+/* On touch screens the bottom browser toolbar can move independently
+   of fixed effects. Leave the content behind it evenly lit. */
+@media (hover: none) and (pointer: coarse) {
+    #fx-grain, body::after { display: none; }
+}
 /* Модалки и попапы — поверх виньетки/зерна, чтобы оставались чистыми */
 .modal-overlay, .side-menu, #toast-box { z-index: 2000; }
 .menu-overlay { z-index: 1950; }

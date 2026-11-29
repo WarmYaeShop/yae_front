@@ -90,12 +90,6 @@
         .game-icon-container { position: relative; width: 100%; aspect-ratio: 1; overflow: hidden; isolation: isolate; border: 1px solid #4a3b5d; border-radius: 15px; margin-bottom: 13px; background: #241b31; }
         .game-icon-container img { display: block; width: 100%; height: 100%; object-fit: cover; }
         .game-name { font-size: 16px; font-weight: 700; line-height: 1.25; letter-spacing: -.015em; }
-        .portrait-art { position: relative; display: block; width: 100%; height: 100%; }
-        .portrait-art video {
-            position: absolute; inset: 0; width: 100%; height: 100%;
-            object-fit: cover; pointer-events: none; z-index: -1;
-        }
-        .portrait-art video.is-playing { z-index: 1; }
         @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
             body:not(.low-end-mode) .game-card-face { transition: transform .32s ease-out, border-color .2s; }
             body:not(.low-end-mode) .game-card:is(:hover, :focus-visible) .game-card-face { border-color: #c084a8; }
@@ -226,10 +220,7 @@
             <a class="game-card" href="/genshin">
                 <div class="game-card-face">
                     <div class="game-icon-container">
-                        <span class="portrait-art">
-                            <img src="images/Genshin_Impact.webp" alt="">
-                            <video muted playsinline loop preload="none" aria-hidden="true" data-portrait="Genshin_Impact.webp?v=1789767123" data-src="/static/images/paimon-motion-v1.mp4"></video>
-                        </span>
+                        <img src="images/Genshin_Impact.webp" alt="">
                     </div>
                     <div class="game-name">Genshin Impact</div>
                 </div>
@@ -237,10 +228,7 @@
             <a class="game-card" href="/hsr">
                 <div class="game-card-face">
                     <div class="game-icon-container">
-                        <span class="portrait-art">
-                            <img src="images/hsr.webp" alt="">
-                            <video muted playsinline loop preload="none" aria-hidden="true" data-portrait="hsr.webp?v=1789767187" data-src="/static/images/hsr-motion-v1.mp4"></video>
-                        </span>
+                        <img src="images/hsr.webp" alt="">
                     </div>
                     <div class="game-name">Honkai: Star Rail</div>
                 </div>
@@ -248,10 +236,7 @@
             <a class="game-card" href="/wuwa">
                 <div class="game-card-face">
                     <div class="game-icon-container">
-                        <span class="portrait-art">
-                            <img src="images/wuwa.webp" alt="">
-                            <video muted playsinline loop preload="none" aria-hidden="true" data-portrait="wuwa.webp?v=1789767204" data-src="/static/images/wuwa-motion-v1.mp4"></video>
-                        </span>
+                        <img src="images/wuwa.webp" alt="">
                     </div>
                     <div class="game-name">Wuthering Waves</div>
                 </div>
@@ -259,10 +244,7 @@
             <a class="game-card" href="/zzz">
                 <div class="game-card-face">
                     <div class="game-icon-container">
-                        <span class="portrait-art">
-                            <img src="images/zzz.png" alt="">
-                            <video muted playsinline loop preload="none" aria-hidden="true" data-portrait="zzz.png?v=1789767162" data-src="/static/images/zzz-motion-v1.mp4"></video>
-                        </span>
+                        <img src="images/zzz.png" alt="">
                     </div>
                     <div class="game-name">Zenless Zone Zero</div>
                 </div>
@@ -432,63 +414,6 @@
                 card.addEventListener('pointerleave', resetTilt);
                 card.addEventListener('pointercancel', resetTilt);
             }
-            const portraits = [...grid.querySelectorAll('.portrait-art')];
-            if (!('IntersectionObserver' in window) || !portraits[0]?.querySelector('video')?.canPlayType('video/mp4')) return;
-
-            const visible = new Set();
-            const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-            const connection = navigator.connection;
-            function canAnimate(portrait) {
-                const { image, video } = portrait;
-                return visible.has(portrait.element) && !document.hidden && !reducedMotion.matches &&
-                    !document.body.classList.contains('low-end-mode') && !connection?.saveData &&
-                    !['slow-2g', '2g'].includes(connection?.effectiveType) &&
-                    image.src.endsWith('/' + video.dataset.portrait);
-            }
-            const cards = portraits.map(element => ({
-                element, image: element.querySelector('img'), video: element.querySelector('video')
-            }));
-            function update() {
-                for (const card of cards) {
-                    const video = card.video;
-                    if (!canAnimate(card)) {
-                        video.classList.remove('is-playing');
-                        if (!video.paused) video.pause();
-                    } else if (video.paused) {
-                        if (!video.hasAttribute('src')) video.src = video.dataset.src;
-                        video.play().catch(() => { if (video.paused) video.classList.remove('is-playing'); });
-                    }
-                }
-            }
-            const viewport = new IntersectionObserver(entries => {
-                for (const entry of entries) {
-                    if (entry.intersectionRatio >= .25) visible.add(entry.target);
-                    else visible.delete(entry.target);
-                }
-                update();
-            }, {threshold: .25});
-            const settings = new MutationObserver(update);
-            for (const card of cards) {
-                const video = card.video;
-                video.addEventListener('playing', () => video.classList.toggle('is-playing', canAnimate(card)));
-                video.addEventListener('error', () => video.classList.remove('is-playing'));
-                video.addEventListener('pause', () => { if (video.paused) video.classList.remove('is-playing'); });
-                // WebKit can seek back to the first frame of a loop and leave it paused.
-                video.addEventListener('seeked', () => {
-                    const played = video.played;
-                    if (video.loop && video.paused && video.currentTime < .25 && played.length &&
-                        played.end(played.length - 1) >= video.duration - .3 && canAnimate(card)) {
-                        video.play().catch(() => video.classList.remove('is-playing'));
-                    }
-                });
-                // A new portrait uploaded by the operator takes priority over its old animation.
-                settings.observe(card.image, {attributes: true, attributeFilter: ['src']});
-                viewport.observe(card.element);
-            }
-            settings.observe(document.body, {attributes: true, attributeFilter: ['class']});
-            reducedMotion.addEventListener('change', update);
-            connection?.addEventListener('change', update);
-            document.addEventListener('visibilitychange', update);
         })();
 
         // Свернуть/развернуть отзывы на главной (с плавной анимацией высоты)

@@ -1332,3 +1332,32 @@ body.low-end-mode .gi-petals { display: none; }
     .pm-sum { font-size: 15px; }
     .pm-body b { font-size: 15px; }
 }
+
+#payment-return-modal .payment-receipt {
+    position: relative; box-sizing: border-box; width: min(440px, 94vw); text-align: center;
+    padding: 32px clamp(20px, 6vw, 36px) 20px; border: 1px solid #6c4964; border-radius: 24px;
+    background: radial-gradient(ellipse at 50% 0%, #382538, transparent 62%), #1c1722;
+}
+.payment-receipt .close-modal-btn { position: absolute; top: 12px; right: 12px; margin: 0; float: none; }
+.receipt-seal {
+    display: grid; place-items: center; width: 58px; height: 58px; margin: 0 auto 15px;
+    border-radius: 50%; color: #e8c1de; background: #382938; border: 1px solid #70556c;
+}
+.receipt-seal svg { width: 32px; height: 32px; }
+.receipt-check, .receipt-info { display: none; }
+[data-receipt="success"] .receipt-seal { color: #a7f1cf; background: #263a35; border-color: #527d6c; }
+[data-receipt="success"] .receipt-check, [data-receipt="notice"] .receipt-info { display: inline; }
+[data-receipt="success"] .receipt-clock, [data-receipt="notice"] .receipt-clock { display: none; }
+#payment-return-ref { color: #e9b7d3; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+#payment-return-title { margin: 9px 0; font-size: clamp(22px, 5vw, 28px); line-height: 1.15; }
+#payment-return-text { margin: 0 auto 22px; max-width: 34ch; color: #d3c3d6; line-height: 1.5; }
+.receipt-help { background: transparent; color: #ffb1d5; border: 0; padding: 12px; cursor: pointer; font: inherit; }
+.receipt-help:hover { text-decoration: underline; }
+@media (prefers-reduced-motion: no-preference) {
+    body:not(.low-end-mode) [data-receipt="success"] .receipt-check {
+        stroke-dasharray: 1; animation: receipt-check-in .42s ease-out both;
+    }
+    body:not(.low-end-mode) .home-enter { animation: home-enter .46s cubic-bezier(.2,.7,.25,1) both; }
+}
+@keyframes receipt-check-in { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes home-enter { from { opacity: .35; translate: -18px 0; } to { opacity: 1; translate: 0 0; } }

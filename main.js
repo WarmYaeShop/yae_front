@@ -71,7 +71,10 @@ function _unlockPageScroll() {
 function showModal(id) {
     document.getElementById(id).classList.add('active');
     _lockPageScroll();
-    if (id === 'support-modal') loadTickets();
+    if (id === 'support-modal') {
+        document.getElementById('ticket-order').hidden = true;
+        loadTickets();
+    }
 }
 function closeModal(id, e) {
     if (!e || e.target.id === id || e.target.classList.contains('close-modal-btn')) {
@@ -234,6 +237,7 @@ function _rub(v) { return Number(v).toLocaleString('ru-RU', { maximumFractionDig
 function openPayModal(d) {
     _pay = { id: d.order_id, token: d.pay_token, methods: d.methods || [], chosen: null,
              deadline: d.expires_in != null ? Date.now() + d.expires_in * 1000 : null };
+    document.getElementById('pay-modal').dataset.supportOrder = d.order_id;
     document.getElementById('pay-title').textContent = 'Заказ #S' + d.order_id + ' оформлен';
     const base = _pay.methods.find(m => !m.fee);
     document.getElementById('pay-methods').innerHTML = _pay.methods.map(m => {
@@ -613,6 +617,19 @@ async function initAnnounce() {
 }
 
 // --- ЛОГИКА ТИКЕТОВ ---
+function openPaymentSupport(modalId) {
+    const orderId = document.getElementById(modalId).dataset.supportOrder;
+    closeModal(modalId);
+    showModal('support-modal');
+    const label = document.getElementById('ticket-order');
+    if (orderId) {
+        label.textContent = 'Заказ #S' + orderId;
+        label.hidden = false;
+    }
+    document.getElementById('ticket-form-section').style.display = 'block';
+    document.getElementById('ticket-text').focus();
+}
+
 function toggleTicketForm() {
     const form = document.getElementById('ticket-form-section');
     form.style.display = form.style.display === 'none' ? 'block' : 'none';
@@ -622,6 +639,8 @@ async function submitTicket() {
     const text = document.getElementById('ticket-text').value;
     if (!text.trim()) return alert('Пожалуйста, опишите проблему.');
     
+    const label = document.getElementById('ticket-order');
+    const message = label.hidden ? text : label.textContent + '\n' + text;
     const tgUser = JSON.parse(localStorage.getItem('tg_user') || '{}');
     const firstName = tgUser.first_name || 'Гость';
 
@@ -632,7 +651,7 @@ async function submitTicket() {
         const res = await fetch('/api/tickets/create', {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({ message: text, first_name: firstName })
+            body: JSON.stringify({ message, first_name: firstName })
         });
         const data = await res.json();
         if (data.status === 'success') {
@@ -1538,7 +1557,7 @@ function paymentStatusMessage(order) {
     if (order.status === 'Оплачен') {
         if (order.method === 'uid') return 'Пополнение по UID обычно приходит в течение 15 минут после оплаты.';
         if (order.method === 'login' && order.manager_received === true) {
-            return 'Менеджер получил заказ и свяжется с вами по указанному контакту с учётом удобного вам времени.';
+            return 'Менеджер напишет вам по указанному контакту, чтобы согласовать вход в игру.';
         }
         return 'Платёж подтверждён. Здесь появится обновление, когда заказ передадут дальше.';
     }
@@ -1553,6 +1572,11 @@ function showPaymentConfirmation(orderId, token) {
     const title = document.getElementById('payment-return-title');
     const description = document.getElementById('payment-return-text');
     const id = Number(orderId);
+    const returnModal = document.getElementById('payment-return-modal');
+    delete returnModal.dataset.supportOrder;
+    returnModal.dataset.receipt = 'waiting';
+    const reference = document.getElementById('payment-return-ref');
+    reference.hidden = true;
     const signedIn = !!getSessionToken();
     document.getElementById('payment-return-orders').style.display = signedIn ? '' : 'none';
     showModal('payment-return-modal');
@@ -1576,6 +1600,7 @@ function showPaymentConfirmation(orderId, token) {
             if (!res.ok) {
                 if ([401, 403, 404].includes(res.status)) {
                     if (!controller.signal.aborted) {
+                        returnModal.dataset.receipt = 'notice';
                         title.textContent = 'Статус заказа недоступен';
                         description.textContent = 'Откройте сайт в той вкладке, где начали оплату, или обратитесь в поддержку.';
                     }
@@ -1586,8 +1611,14 @@ function showPaymentConfirmation(orderId, token) {
             const order = await res.json();
             if (controller.signal.aborted) return;
             if (order.order_id !== id || !order.status) throw new Error('invalid order status');
+            returnModal.dataset.supportOrder = id;
+            reference.textContent = 'Заказ #S' + id;
+            reference.hidden = false;
+            if (['Оплачен', 'Выполнен'].includes(order.status)) returnModal.dataset.receipt = 'success';
+            else if (['Отменён', 'Отменен', 'Ошибка оплаты', 'Уточняем данные', 'Проверка оплаты'].includes(order.status)) returnModal.dataset.receipt = 'notice';
+            else returnModal.dataset.receipt = 'waiting';
             title.textContent = orderStatusLabel(order);
-            description.textContent = 'Заказ #S' + id + '. ' + paymentStatusMessage(order);
+            description.textContent = paymentStatusMessage(order);
             confirmed = true;
             if (order.status === 'Выполнен' || ['Отменён', 'Отменен'].includes(order.status) ||
                 (order.status === 'Оплачен' && order.method === 'login' && order.manager_received === true)) return;

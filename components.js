@@ -335,6 +335,7 @@ function renderHeader(isGamePage = false) {
             <div onclick="openScheduleModal()" style="text-align:center; color:#ff7eb3; font-size:13px; cursor:pointer; margin-bottom:18px; transition:0.2s;" onmouseover="this.style.opacity='0.7'" onmouseout="this.style.opacity='1'">${icon('clock', 'ic-in')}Посмотреть часы работы →</div>
 
             <div id="ticket-form-section" style="display: none; background: rgba(30,25,38,0.6); padding: 15px; border-radius: 12px; margin-bottom: 20px; border: 1px solid #3a2b4d; animation: fadeIn 0.3s;">
+                <p id="ticket-order" hidden style="margin:0 0 8px; color:#ffacd3; font-weight:600;"></p>
                 <textarea id="ticket-text" placeholder="Опишите вашу проблему максимально подробно..." style="width: 100%; height: 90px; background: #120f18; border: 1px solid #4a3b5d; border-radius: 8px; color: white; padding: 10px; box-sizing: border-box; resize: none; margin-bottom: 10px; font-family: inherit; font-size: 14px; outline: none;"></textarea>
                 <button onclick="submitTicket()" style="width: 100%; background: linear-gradient(90deg, #ff4dff, #b300b3); border: none; color: white; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.3s;">Отправить вопрос</button>
             </div>
@@ -405,6 +406,7 @@ function renderHeader(isGamePage = false) {
             <button class="pay-go" id="pay-go" disabled onclick="payNow(this)">Выберите способ оплаты</button>
             <div class="pay-timer" id="pay-timer"></div>
             <p class="pay-note">Окно можно закрыть — оплатить получится позже в «Мои заказы».<br>Если уже оплатили — не платите повторно: статус обновится сам.</p>
+            <button type="button" style="margin-top:12px; background:transparent; color:#ff9dc5; border:0; padding:8px; text-decoration:underline; cursor:pointer;" onclick="openPaymentSupport('pay-modal')">Написать в поддержку</button>
         </div>
     </div>
 
@@ -555,14 +557,22 @@ function renderHeader(isGamePage = false) {
     </div>
 
     <div class="modal-overlay" id="payment-return-modal" onclick="closeModal('payment-return-modal', event)">
-        <div class="custom-modal" onclick="event.stopPropagation()" style="max-width:420px; width:92%; text-align:center;">
+        <div class="custom-modal payment-receipt" role="dialog" aria-modal="true" aria-labelledby="payment-return-title" onclick="event.stopPropagation()">
             <button class="close-modal-btn" aria-label="Закрыть" onclick="closeModal('payment-return-modal')">×</button>
+            <div class="receipt-seal" aria-hidden="true">
+                <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path class="receipt-check" pathLength="1" d="m7 16 6 6 13-14"/>
+                    <g class="receipt-clock"><circle cx="16" cy="16" r="10"/><path d="M16 10v6l4 2"/></g>
+                    <path class="receipt-info" d="M16 9v8m0 5v.1"/>
+                </svg>
+            </div>
+            <div id="payment-return-ref" hidden></div>
             <div aria-live="polite">
                 <h2 id="payment-return-title">Проверяем оплату</h2>
-                <p id="payment-return-text" style="color:#d8c3e0; line-height:1.5; margin:12px 0 18px;"></p>
+                <p id="payment-return-text"></p>
             </div>
             <button id="payment-return-orders" class="auth-btn-primary" onclick="closeModal('payment-return-modal'); openOrdersModal();">Мои заказы</button>
-            <button style="margin-top:12px; background:transparent; color:#ff9dc5; border:0; padding:8px; text-decoration:underline; cursor:pointer;" onclick="closeModal('payment-return-modal'); showModal('support-modal');">Написать в поддержку</button>
+            <button class="receipt-help" onclick="openPaymentSupport('payment-return-modal')">Написать в поддержку</button>
         </div>
     </div>
 

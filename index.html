@@ -43,7 +43,7 @@
     <link rel="preload" href="/static/fonts/marckscript-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/static/fonts/grandstander-yae.woff" as="font" type="font/woff" crossorigin>
     <link rel="preload" href="/static/fonts/roboto-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="styles.css?v=20261128-touch">
+    <link rel="stylesheet" href="styles.css?v=20261201-receipt">
     <style>
         @font-face {
           font-family: 'Spectral';
@@ -158,7 +158,7 @@
             .game-name { font-size: 14px; }
         }
     </style>
-    <script src="components.js?v=20261128-order"></script>
+    <script src="components.js?v=20261201-support"></script>
 </head>
 <body>
 
@@ -300,7 +300,7 @@
 
     <script>renderFooter();</script>
 
-    <script src="main.js?v=20261128-order"></script>
+    <script src="main.js?v=20261201-support"></script>
     <script>
         // --- Карусель-баннер ---
         (function () {
@@ -363,6 +363,20 @@
                     io.observe(oEl);
                 } else run();
             } catch (e) {}
+        })();
+
+        (() => {
+            if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            const reveal = new IntersectionObserver(entries => {
+                for (const entry of entries) {
+                    if (!entry.isIntersecting) continue;
+                    entry.target.classList.add('home-enter');
+                    reveal.unobserve(entry.target);
+                }
+            }, {threshold: 0.15});
+            for (const text of document.querySelectorAll('.section-title, .how-card h3, .how-card p')) {
+                if (text.getBoundingClientRect().top >= innerHeight) reveal.observe(text);
+            }
         })();
 
         // --- Отзывы на главной: с нашего сервера, лениво ---

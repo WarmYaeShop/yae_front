@@ -1573,6 +1573,8 @@ function showPaymentConfirmation(orderId, token) {
     const description = document.getElementById('payment-return-text');
     const id = Number(orderId);
     const returnModal = document.getElementById('payment-return-modal');
+    hidePreloader();
+    delete returnModal.dataset.handoff;
     delete returnModal.dataset.supportOrder;
     returnModal.dataset.receipt = 'waiting';
     const reference = document.getElementById('payment-return-ref');
@@ -1617,6 +1619,7 @@ function showPaymentConfirmation(orderId, token) {
             if (['Оплачен', 'Выполнен'].includes(order.status)) returnModal.dataset.receipt = 'success';
             else if (['Отменён', 'Отменен', 'Ошибка оплаты', 'Уточняем данные', 'Проверка оплаты'].includes(order.status)) returnModal.dataset.receipt = 'notice';
             else returnModal.dataset.receipt = 'waiting';
+            returnModal.toggleAttribute('data-handoff', order.status === 'Оплачен' && order.method === 'login' && order.manager_received === true);
             title.textContent = orderStatusLabel(order);
             description.textContent = paymentStatusMessage(order);
             confirmed = true;

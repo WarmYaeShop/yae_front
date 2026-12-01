@@ -1348,16 +1348,43 @@ body.low-end-mode .gi-petals { display: none; }
 [data-receipt="success"] .receipt-seal { color: #a7f1cf; background: #263a35; border-color: #527d6c; }
 [data-receipt="success"] .receipt-check, [data-receipt="notice"] .receipt-info { display: inline; }
 [data-receipt="success"] .receipt-clock, [data-receipt="notice"] .receipt-clock { display: none; }
-#payment-return-ref { color: #e9b7d3; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+#payment-return-modal { transition: opacity .24s ease, visibility .24s; }
+#payment-return-modal .payment-receipt { transform: none; transition: none; }
+body:has(#payment-return-modal.active) #preloader.hidden { visibility: hidden; transition: none; }
+.receipt-seal { position: relative; }
+#payment-return-ref[hidden] { display: block; visibility: hidden; }
+#payment-return-ref { min-height: 1.25em; color: #e9b7d3; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
 #payment-return-title { margin: 9px 0; font-size: clamp(22px, 5vw, 28px); line-height: 1.15; }
-#payment-return-text { margin: 0 auto 22px; max-width: 34ch; color: #d3c3d6; line-height: 1.5; }
+#payment-return-text { min-height: 3em; margin: 0 auto 22px; max-width: 34ch; color: #d3c3d6; line-height: 1.5; }
 .receipt-help { background: transparent; color: #ffb1d5; border: 0; padding: 12px; cursor: pointer; font: inherit; }
 .receipt-help:hover { text-decoration: underline; }
 @media (prefers-reduced-motion: no-preference) {
+    body:not(.low-end-mode) #payment-return-modal.active .payment-receipt {
+        animation: receipt-arrive .64s cubic-bezier(.16,.78,.22,1) both;
+    }
+    body:not(.low-end-mode) #payment-return-modal.active[data-receipt="success"] .receipt-seal::after {
+        content: ""; position: absolute; inset: -2px; border: 1px solid #9de5c4; border-radius: 50%;
+        pointer-events: none; opacity: 0; animation: receipt-ripple .88s .12s ease-out both;
+    }
+    body:not(.low-end-mode) #payment-return-modal.active[data-handoff] #payment-return-title {
+        animation: receipt-title-in .52s .09s cubic-bezier(.2,.7,.25,1) both;
+    }
     body:not(.low-end-mode) [data-receipt="success"] .receipt-check {
-        stroke-dasharray: 1; animation: receipt-check-in .42s ease-out both;
+        stroke-dasharray: 1; animation: receipt-check-in .48s .14s cubic-bezier(.25,.65,.3,1) both;
     }
     body:not(.low-end-mode) .home-enter { animation: home-enter .46s cubic-bezier(.2,.7,.25,1) both; }
+}
+@keyframes receipt-arrive {
+    from { opacity: 0; transform: translateY(28px) scale(.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes receipt-ripple {
+    from { opacity: .68; transform: scale(.98); }
+    to { opacity: 0; transform: scale(1.43); }
+}
+@keyframes receipt-title-in {
+    from { opacity: .45; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 @keyframes receipt-check-in { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes home-enter { from { opacity: .35; translate: -18px 0; } to { opacity: 1; translate: 0 0; } }

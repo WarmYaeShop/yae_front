@@ -1,7 +1,7 @@
 // The order of fields and the selectable regions come from the games sheet.
 const checkoutFieldLabels = {
     server: 'Сервер', nickname: 'Игровой никнейм', uid: 'Ваш UID',
-    login: 'Почта (логин)', password: 'Пароль', code_time: 'Когда удобно передать код?',
+    login: 'Почта (логин)', password: 'Пароль игрового аккаунта', code_time: 'Когда удобно передать код?',
     comment: 'Комментарий (необязательно)'
 };
 const checkoutFieldLimits = {nickname: 128, uid: 64, login: 254, password: 256, code_time: 160, comment: 500};

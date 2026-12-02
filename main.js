@@ -1473,7 +1473,7 @@ function initRememberContact() {
 
     const lbl = document.createElement('label');
     lbl.style.cssText = 'display:flex;align-items:center;gap:8px;margin-top:10px;cursor:pointer;font-size:12px;color:#a097b0;';
-    lbl.innerHTML = '<input type="checkbox" id="remember-me" style="accent-color:#ff7eb3;width:16px;height:16px;flex-shrink:0;"> Запомнить мои данные на этом устройстве';
+    lbl.innerHTML = '<input type="checkbox" id="remember-me" style="accent-color:#ff7eb3;width:16px;height:16px;flex-shrink:0;"> Запомнить контакт и UID на этом устройстве';
     (contact.closest('.input-field') || contact).insertAdjacentElement('afterend', lbl);
     const cb = document.getElementById('remember-me');
 

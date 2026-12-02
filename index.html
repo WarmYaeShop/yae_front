@@ -43,7 +43,7 @@
     <link rel="preload" href="/static/fonts/marckscript-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/static/fonts/grandstander-yae.woff" as="font" type="font/woff" crossorigin>
     <link rel="preload" href="/static/fonts/roboto-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="styles.css?v=20261201-arrival">
+    <link rel="stylesheet" href="styles.css?v=20261201-scroll">
     <style>
         @font-face {
           font-family: 'Spectral';
@@ -366,16 +366,23 @@
         })();
 
         (() => {
-            if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            const quiet = matchMedia('(prefers-reduced-motion: reduce)');
+            if (!('IntersectionObserver' in window) || quiet.matches) return;
             const reveal = new IntersectionObserver(entries => {
                 for (const entry of entries) {
                     if (!entry.isIntersecting) continue;
-                    entry.target.classList.add('home-enter');
+                    entry.target.classList.replace('reveal-ready', 'home-enter');
                     reveal.unobserve(entry.target);
                 }
-            }, {threshold: 0.15});
-            for (const text of document.querySelectorAll('.section-title, .how-card h3, .how-card p')) {
-                if (text.getBoundingClientRect().top >= innerHeight) reveal.observe(text);
+            }, {rootMargin: '0px 0px -7% 0px'});
+
+            const targets = document.querySelectorAll(
+                '.game-card, .stat-cell, .section-title, .home-reviews-sub, .tg-reviews-card, .how-card, #faq-list'
+            );
+            for (const block of targets) {
+                if (block.getBoundingClientRect().top < innerHeight) continue;
+                block.classList.add('reveal-ready');
+                reveal.observe(block);
             }
         })();
 

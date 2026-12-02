@@ -37,13 +37,24 @@
         html, body { background: #14101d; margin: 0; }
         .side-menu { position: fixed; top: 0; right: -380px; }
         .modal-overlay, .menu-overlay, .profile-dropdown { opacity: 0; visibility: hidden; }
-        #preloader { position: fixed; inset: 0; z-index: 100000; background: #0f0c14; }
+        body #preloader { display: none; }
     </style>
+    <script>
+        try {
+            if (!new URLSearchParams(location.search).has('paid') && !location.hash && !sessionStorage.getItem('homeWelcomeSeen')) {
+                sessionStorage.setItem('homeWelcomeSeen', '1');
+                if (matchMedia('(prefers-reduced-motion: no-preference)').matches &&
+                    (localStorage.getItem('setting_fx') || localStorage.getItem('fx_auto')) !== 'low') {
+                    document.documentElement.classList.add('home-welcome');
+                }
+            }
+        } catch { /* Страница доступна и без хранилища. */ }
+    </script>
     <!-- Шрифты с нашего сервера; предзагружаем то, что видно сразу: логотип и русский текст -->
     <link rel="preload" href="/static/fonts/marckscript-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/static/fonts/grandstander-yae.woff" as="font" type="font/woff" crossorigin>
     <link rel="preload" href="/static/fonts/roboto-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="styles.css?v=20261201-scroll">
+    <link rel="stylesheet" href="styles.css?v=20261202-home">
     <style>
         @font-face {
           font-family: 'Spectral';
@@ -102,19 +113,30 @@
         /* ИДЕАЛЬНЫЙ ЦЕНТРИРОВАННЫЙ FAQ С ПЛАВНОЙ АНИМАЦИЕЙ */
         .faq-section { max-width: 800px; margin: 80px auto 0; }
         .section-title { font-size: 20px; font-weight: bold; display: flex; align-items: center; justify-content: center; gap: 10px; text-transform: uppercase; letter-spacing: 1px; color: #fff; margin-bottom: 40px; }
-        .faq-item { background: linear-gradient(145deg, #1e1926, #15111c); border: 1px solid #3a2b4d; border-radius: 15px; margin-bottom: 15px; overflow: hidden; transition: 0.3s; box-shadow: 0 5px 15px rgba(0,0,0,0.3); cursor: pointer; }
-        .faq-item:hover { border-color: #ff7eb3; box-shadow: 0 5px 20px rgba(255, 126, 179, 0.2); }
-        .faq-question { padding: 20px; display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 17px; }
-        
-        .faq-icon { transition: transform 0.4s ease; color: #ff7eb3; }
-        .faq-item.active .faq-icon { transform: rotate(180deg); }
-
-        /* Раскрытие через max-height: grid-template-rows 0fr→1fr мигал экраном на
-           части ноутбучных GPU/браузеров (известный баг перерисовки Chromium) */
-        .faq-answer-wrapper { max-height: 0; overflow: hidden; transition: max-height 0.4s ease-out; }
-        .faq-item.active .faq-answer-wrapper { max-height: 600px; }
-        .faq-answer { overflow: hidden; }
-        .faq-answer-inner { padding: 0 20px 20px; color: #a097b0; line-height: 1.6; font-size: 15px; }
+        .faq-item { background: linear-gradient(145deg, #1e1926, #15111c); border: 1px solid #3a2b4d; border-radius: 15px; margin-bottom: 15px; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,.3); }
+        .faq-item.active { border-color: #976080; }
+        .faq-question { width: 100%; padding: 18px 20px; border: 0; background: transparent; color: inherit; display: flex; justify-content: space-between; align-items: center; gap: 16px; text-align: left; font: inherit; font-weight: 700; font-size: 17px; line-height: 1.4; cursor: pointer; }
+        .faq-question:focus-visible { outline: 2px solid #ffacd3; outline-offset: -4px; border-radius: 14px; }
+        .faq-icon { flex: none; width: 9px; height: 9px; margin: 0 3px 4px; border: solid #ff9cc5; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+        .faq-item.active .faq-icon { transform: translateY(3px) rotate(225deg); }
+        .faq-answer-wrapper { height: 0; overflow: hidden; }
+        .faq-item.active .faq-answer-wrapper { height: auto; }
+        .faq-answer-inner { padding: 0 20px 20px; color: #c9bad4; line-height: 1.6; font-size: 15px; overflow-wrap: anywhere; }
+        @media (prefers-reduced-motion: no-preference) {
+            .faq-icon { transition: transform .24s ease; }
+            .home-welcome body:not(.low-end-mode) .hero-slide:first-child .hero-content,
+            .home-welcome body:not(.low-end-mode) .main-title {
+                animation: welcome-rise .68s cubic-bezier(.16,.78,.28,1) backwards;
+            }
+            .home-welcome body:not(.low-end-mode) .main-title { animation-delay: .1s; }
+            .home-welcome body:not(.low-end-mode) .hero-slide:first-child::before {
+                content: ''; position: absolute; inset: 0; pointer-events: none;
+                background: linear-gradient(115deg, transparent 22%, rgba(251,184,207,.24) 51%, transparent 76%);
+                animation: welcome-light .95s ease-out both;
+            }
+        }
+        @keyframes welcome-rise { from { opacity: .48; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+        @keyframes welcome-light { from { opacity: 0; transform: translateX(-35%); } 35% { opacity: 1; } to { opacity: 0; transform: translateX(35%); } }
 
         footer { margin-top: 100px; padding: 40px 20px; background: rgba(13, 10, 20, 0.8); border-top: 1px solid #3a2b4d; text-align: center; position: relative; z-index: 5; }
         .footer-logo { font-family: 'Marck Script', cursive; font-size: 28px; color: #ff7eb3; margin-bottom: 10px; }
@@ -259,10 +281,12 @@
             <div class="section-title">Отзывы наших клиентов</div>
             <p class="home-reviews-sub">Реальные комментарии из нашего Telegram-канала</p>
             <div class="tg-reviews-card">
-                <div id="tg-reviews-home" class="collapsed"></div>
-                <div class="tg-reviews-fade" id="tg-reviews-fade"></div>
+                <div class="tg-reviews-preview">
+                    <div id="tg-reviews-home" class="collapsed"></div>
+                    <div class="tg-reviews-fade" id="tg-reviews-fade" aria-hidden="true"></div>
+                </div>
                 <div class="tg-reviews-actions">
-                    <button class="tg-reviews-toggle" id="tg-reviews-toggle" onclick="toggleHomeReviews()">Развернуть отзывы ▾</button>
+                    <button class="tg-reviews-toggle" id="tg-reviews-toggle" type="button" aria-controls="tg-reviews-home" aria-expanded="false" onclick="toggleHomeReviews()">Развернуть отзывы ▾</button>
                     <a class="tg-reviews-link" href="https://t.me/donatsgenshin/1363" target="_blank" rel="noopener"><svg class="ic ic-in" aria-hidden="true"><use href="#ic-chat"></use></svg>Пост с отзывами</a>
                 </div>
             </div>
@@ -300,7 +324,7 @@
 
     <script>renderFooter();</script>
 
-    <script src="main.js?v=20261201-arrival"></script>
+    <script src="main.js?v=20261202-faq"></script>
     <script>
         // --- Карусель-баннер ---
         (function () {
@@ -377,7 +401,7 @@
             }, {rootMargin: '0px 0px -7% 0px'});
 
             const targets = document.querySelectorAll(
-                '.game-card, .stat-cell, .section-title, .home-reviews-sub, .tg-reviews-card, .how-card, #faq-list'
+                '.game-card, .stat-cell, .section-title, .home-reviews-sub, .how-card'
             );
             for (const block of targets) {
                 if (block.getBoundingClientRect().top < innerHeight) continue;
@@ -443,9 +467,10 @@
             const fade = document.getElementById('tg-reviews-fade');
             const btn = document.getElementById('tg-reviews-toggle');
             const collapsed = box.classList.toggle('collapsed');
+            btn.setAttribute('aria-expanded', String(!collapsed));
             fade.classList.toggle('hidden', !collapsed);
             btn.innerText = collapsed ? 'Развернуть отзывы ▾' : 'Свернуть отзывы ▴';
-            if (collapsed) box.scrollTo({ top: 0, behavior: 'smooth' });
+            if (collapsed) box.scrollTop = 0;
         }
 
     </script>

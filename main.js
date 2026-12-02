@@ -83,7 +83,21 @@ function closeModal(id, e) {
         _unlockPageScroll();
     }
 }
-function toggleFaq(el) { el.classList.toggle('active'); }
+function toggleFaq(button) {
+    const item = button.closest('.faq-item');
+    const panel = document.getElementById(button.getAttribute('aria-controls'));
+    const start = panel.getBoundingClientRect().height;
+    if (panel.getAnimations) panel.getAnimations().forEach(animation => animation.cancel());
+    const open = item.classList.toggle('active');
+    button.setAttribute('aria-expanded', String(open));
+    panel.setAttribute('aria-hidden', String(!open));
+    if (panel.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches &&
+        !document.body.classList.contains('low-end-mode')) {
+        const end = open ? panel.scrollHeight : 0;
+        panel.animate([{height: start + 'px'}, {height: end + 'px'}],
+            {duration: 260, easing: 'cubic-bezier(.25,.65,.3,1)'});
+    }
+}
 
 // Плашка «Магазин» в меню: быстрый переход к товарам (каталог игры или сетка игр).
 // Если на странице нет ни каталога, ни сетки — уходим на главную к выбору игр.
@@ -1658,10 +1672,12 @@ async function applySiteContent() {
         if (sec) sec.style.display = (Array.isArray(c.faq) && c.faq.length) ? '' : 'none';
     }
     if (list && Array.isArray(c.faq)) {
-        list.innerHTML = c.faq.map(item => `
-            <div class="faq-item" onclick="toggleFaq(this)">
-                <div class="faq-question">${_escHtml(item.q)} <span class="faq-icon">▼</span></div>
-                <div class="faq-answer-wrapper"><div class="faq-answer">
+        list.innerHTML = c.faq.map((item, index) => `
+            <div class="faq-item">
+                <button type="button" class="faq-question" aria-expanded="false" aria-controls="faq-answer-${index}" onclick="toggleFaq(this)">
+                    ${_escHtml(item.q)} <span class="faq-icon" aria-hidden="true"></span>
+                </button>
+                <div class="faq-answer-wrapper" id="faq-answer-${index}" aria-hidden="true"><div class="faq-answer">
                     <div class="faq-answer-inner">${_escHtml(item.a)}</div>
                 </div></div>
             </div>`).join('');

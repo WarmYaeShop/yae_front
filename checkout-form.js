@@ -58,7 +58,12 @@ function createCheckoutField(method, field, servers) {
         wrapper.append(label, input);
         input.type = field === 'password' ? 'password' : 'text';
         input.maxLength = checkoutFieldLimits[field];
-        if (field === 'password') input.autocomplete = 'off';
+        if (field === 'login' || field === 'password') {
+            input.autocomplete = 'off';
+            input.autocapitalize = 'none';
+            input.spellcheck = false;
+        }
+        if (field === 'login') input.inputMode = 'email';
         if (field === 'code_time') input.placeholder = 'Например, после 18:00 МСК';
     }
     input.classList.add('ym-disable-keys', 'ym-hide-content');
@@ -121,9 +126,15 @@ function refreshCheckoutButton() {
 
 window.addEventListener('pageshow', event => {
     if (!event.persisted) return;
+    clearCheckoutPassword();
     checkoutBusy = false;
     refreshCheckoutButton();
 });
+
+function clearCheckoutPassword() {
+    const field = document.getElementById('login-password');
+    if (field) field.value = '';
+}
 
 async function submitCheckout(payload) {
     checkoutBusy = true;
@@ -138,6 +149,7 @@ async function submitCheckout(payload) {
             toast(data.message || data.detail || 'Не удалось оформить заказ. Попробуйте ещё раз.', 'error');
             return;
         }
+        clearCheckoutPassword();
         localStorage.removeItem('promo_code_applied');
         if (data.payment_url) {
             leaveForPayment(data.payment_url, data.order_id, data.pay_token);

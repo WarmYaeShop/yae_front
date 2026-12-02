@@ -2,6 +2,8 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
+    <meta name="referrer" content="strict-origin">
+    <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'self'">
     <meta name="theme-color" content="#14101d">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -20,7 +22,7 @@
     <link rel="preload" href="/static/fonts/grandstander-yae.woff" as="font" type="font/woff" crossorigin>
     <link rel="preload" href="/static/fonts/roboto-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="styles.css?v=20261201-arrival">
-    <link rel="stylesheet" href="game-styles.css?v=20261128-regions">
+    <link rel="stylesheet" href="game-styles.css?v=20261202-card">
     <script src="components.js?v=20261201-support"></script>
     <style>
         /* --- СТИЛИ ДЛЯ КОРЗИНЫ И ТОВАРОВ --- */
@@ -138,7 +140,7 @@
                 <button class="checkout-btn" id="btn-continue" onclick="nextStep()" disabled>Продолжить</button>
             </div>
 
-            <div id="step-details" class="checkout-step">
+            <div id="step-details" class="checkout-step ym-hide-content ym-disable-keys">
                 <button class="back-step-btn" onclick="prevStep()">← Назад в корзину</button>
 
                 <div class="section-label">Связь</div>
@@ -149,7 +151,8 @@
                         <button class="contact-btn" id="btn-contact-vk" onclick="switchContact('vk')"><svg class="ic ic-in" aria-hidden="true"><use href="#ic-globe"></use></svg>ВКонтакте</button>
                     </div>
                     <div class="input-field">
-                        <input type="text" id="contact-input" placeholder="Ваш @username">
+                        <label for="contact-input">Куда написать по заказу</label>
+                        <input type="text" id="contact-input" class="ym-disable-keys ym-hide-content" required autocapitalize="none" spellcheck="false" placeholder="Ваш @username">
                     </div>
                 </div>
 
@@ -208,9 +211,9 @@
     </main>
 
     <script>renderFooter();</script>
-    <script src="main.js?v=20261201-arrival"></script>
+    <script src="main.js?v=20261202-card"></script>
     <script src="game-catalog.js?v=20261128b"></script>
-    <script src="checkout-form.js?v=20261128-order"></script>
+    <script src="checkout-form.js?v=20261202-card"></script>
 
     <script>
         // --- ЛОГИКА КОНКРЕТНО ЭТОЙ ИГРЫ (Zenless Zone Zero) ---

@@ -259,8 +259,8 @@ function openPayModal(d) {
         // Старый сервер kind не присылает — тогда угадываем по id, как раньше.
         const kind = m.kind || (m.id === 'card' ? 'card' : 'sbp');
         const isCard = kind === 'card';
-        const backup = m.provider === 'platega' && kind !== 'sberpay';
-        const sub = (isCard ? 'Visa, Mastercard, Мир' : kind === 'sberpay' ? 'Через СберБанк Онлайн' : 'Через приложение банка')
+        const backup = m.id === 'p_sbp' || m.id === 'p_card';
+        const sub = (isCard ? 'На защищённой странице банка или платёжного сервиса' : kind === 'sberpay' ? 'Через СберБанк Онлайн' : 'Через приложение банка')
             + (backup ? ' · если основной не проходит' : '');
         const extra = m.fee_amount ?? (base ? Math.round((m.amount - base.amount) * 100) / 100 : 0);
         const recommended = m.recommended ?? (m.id === 'sbp' && !m.fee);
@@ -511,14 +511,13 @@ async function refreshOrdersList() {
 // виджет Telegram у части посетителей не грузится, поэтому рендерим сами.
 // Если сервер ничего не отдал — фолбэк на виджет Telegram.
 function _tgWidgetFallback(container) {
-    container.innerHTML = '';
-    const script = document.createElement('script');
-    script.src = "https://telegram.org/js/telegram-widget.js?22";
-    script.setAttribute("data-telegram-discussion", "donatsgenshin/1363");
-    script.setAttribute("data-comments-limit", "10");
-    script.setAttribute("data-dark", "1");
-    script.async = true;
-    container.appendChild(script);
+    const link = document.createElement('a');
+    link.className = 'tg-reviews-link';
+    link.href = 'https://t.me/donatsgenshin/1363';
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = 'Прочитать отзывы в Telegram';
+    container.replaceChildren(link);
 }
 async function renderTgReviews(container) {
     try {
@@ -1167,8 +1166,13 @@ async function startTgLogin(btn) {
 function showUserProfile(user) {
     const btn = document.getElementById('profile-btn-icon');
     if (!btn) return;
-    if (user.photo_url) {
-        btn.innerHTML = `<img src="${user.photo_url}" style="width:100%;height:100%;object-fit:cover;">`;
+    if (typeof user.photo_url === 'string' && user.photo_url.startsWith('https://')) {
+        const image = document.createElement('img');
+        image.src = user.photo_url;
+        image.alt = '';
+        image.referrerPolicy = 'no-referrer';
+        image.style.cssText = 'width:100%;height:100%;object-fit:cover';
+        btn.replaceChildren(image);
     }
     btn.classList.add('logged-in');
 }
@@ -1507,7 +1511,8 @@ function toast(msg, type) {
     const t = document.createElement('div');
     t.className = 'toast toast-' + type;
     const icon = type === 'success' ? '✅' : (type === 'error' ? '⚠️' : '🔔');
-    t.innerHTML = `<span class="toast-ic">${icon}</span><span class="toast-msg">${m.replace(/^\s*[✅❌⚠️🔔]\s*/, '')}</span><button class="toast-close" aria-label="Закрыть">×</button>`;
+    t.innerHTML = `<span class="toast-ic">${icon}</span><span class="toast-msg"></span><button class="toast-close" aria-label="Закрыть">×</button>`;
+    t.querySelector('.toast-msg').textContent = m.replace(/^\s*[✅❌⚠️🔔]\s*/, '');
     box.appendChild(t);
     requestAnimationFrame(() => t.classList.add('show'));
     let closed = false;
@@ -1689,7 +1694,7 @@ async function applySiteContent() {
     if (c.tg_channel) document.querySelectorAll('.js-tg-channel').forEach(a => { a.href = c.tg_channel; });
     if (c.support_operator) document.querySelectorAll('.js-support-op').forEach(a => { a.href = c.support_operator; });
     // Яндекс.Метрика — включается когда в контенте сайта задан номер счётчика
-    if (c.metrika_id && !window.__ymLoaded) {
+    if (c.metrika_id && !document.getElementById('step-details') && !window.__ymLoaded) {
         window.__ymLoaded = true;
         const id = parseInt(c.metrika_id, 10);
         if (id) {

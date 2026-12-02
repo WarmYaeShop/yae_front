@@ -446,3 +446,14 @@ body.low-end-mode .prod-grid .product-card { animation: none; }
     animation: cartPulseGlow 0.55s ease-out forwards;
 }
 @keyframes cartPulseGlow { 0% { opacity: 0; } 40% { opacity: 1; } 100% { opacity: 0; } }
+
+/* Keep the contact and account sections distinct in the checkout sheet. */
+#step-details .section-label { margin: 20px 0 10px; }
+#step-details .input-field label, #step-details .checkout-servers legend {
+    color: #ead9e6; font-size: 13px; line-height: 1.4;
+}
+#step-details .input-field input {
+    min-height: 44px; padding: 10px 12px; line-height: 1.4; border-radius: 10px;
+}
+#step-details input::placeholder { color: #a999b4; }
+#step-details [data-checkout-fields] { row-gap: 14px; }

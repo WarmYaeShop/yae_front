@@ -1240,6 +1240,56 @@ function productDisplayName(name) {
     return name === 'Ообый выгодный набор' ? 'Особый выгодный набор' : name;
 }
 
+// Small shop illustrations. Match the item first, then its catalogue family.
+const productLabelThemes = {
+    'Genshin Impact': {
+        items: [
+            [/летопись/i, 'chronicle'], [/эпос/i, 'epic'], [/хор/i, 'choir'],
+            [/гимн/i, 'hymn'], [/карточка.*питомец/i, 'chest'], [/питомец/i, 'sprout'],
+            [/карточка/i, 'card'], [/луна/i, 'moon'], [/гранул/i, 'granule'],
+            [/е лань/i, 'dress']
+        ],
+        categories: { 'Боевой пропуск': 'hymn', 'Скины': 'dress', 'Промокоды': 'card',
+            'Благословление полой Луны': 'moon', 'Астральный предел': 'granule' },
+        currency: 'gem'
+    },
+    'Honkai: Star Rail': {
+        items: [
+            [/особый билет/i, 'ticket'], [/набор/i, 'railset'], [/снабжения/i, 'supply'],
+            [/медаль/i, 'medal'], [/слава/i, 'glory']
+        ],
+        categories: { 'Наборы': 'railset', 'Пропуск снабжения': 'supply', 'Боевой пропуск': 'glory' },
+        currency: 'essence'
+    },
+    'Wuthering Waves': {
+        items: [
+            [/subscription/i, 'lunar'], [/insider/i, 'insider'], [/connoisseur/i, 'connoisseur'],
+            [/крылья/i, 'wing'], [/мотоцикл/i, 'bike'], [/астрит/i, 'wish']
+        ],
+        categories: { 'Lunite Subscription': 'lunar', 'Боевой пропуск': 'insider',
+            'Крылья': 'wing', 'Мотоциклы': 'bike', 'Наборы (Bundles)': 'wish' },
+        currency: 'lunite'
+    },
+    'Zenless Zone Zero': {
+        items: [
+            [/подпис/i, 'inter'], [/премиальный/i, 'riduplus'], [/продвинутый/i, 'ridu'],
+            [/добро пожаловать/i, 'welcome']
+        ],
+        categories: { 'Интернот-подписка': 'inter', 'Фонд Риду (БП)': 'ridu', 'Наборы': 'welcome' },
+        currency: 'mono'
+    }
+};
+
+function productLabelHTML(game, name) {
+    const theme = productLabelThemes[game];
+    if (!theme) return _escHtml(productDisplayName(name));
+    const category = PRODUCT_META[game]?.[name]?.cat;
+    const match = theme.items.find(([pattern]) => pattern.test(name));
+    const badge = match?.[1] || (Object.hasOwn(theme.categories, category) && theme.categories[category]) || theme.currency;
+    const label = productDisplayName(name).replace(/^(?:💠|🔵|📼|🌙|🟢|🔥|♦|🗃)\uFE0F?\s*/u, '');
+    return `<span class="product-label-icon label-${badge}" aria-hidden="true"></span>&nbsp;${_escHtml(label)}`;
+}
+
 function productCardHTML(name, price, icon, nameDecorator, discounts) {
     // Экранируем ' для JS-строки и " для HTML-атрибута (иначе товары с кавычками в названии не кладутся в корзину)
     const safeName = name.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');

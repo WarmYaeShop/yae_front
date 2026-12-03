@@ -22,7 +22,7 @@
     <link rel="preload" href="/static/fonts/grandstander-yae.woff" as="font" type="font/woff" crossorigin>
     <link rel="preload" href="/static/fonts/roboto-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="styles.css?v=20261201-arrival">
-    <link rel="stylesheet" href="game-styles.css?v=20261202-card">
+    <link rel="stylesheet" href="game-styles.css?v=20261203-items">
     <script src="components.js?v=20261201-support"></script>
     <style>
         /* --- СТИЛИ ДЛЯ КОРЗИНЫ И ТОВАРОВ --- */
@@ -228,7 +228,7 @@
     </main>
 
     <script>renderFooter();</script>
-    <script src="main.js?v=20261202-card2"></script>
+    <script src="main.js?v=20261203-items"></script>
     <script src="game-catalog.js?v=20261128b"></script>
     <script src="checkout-form.js?v=20261202-card2"></script>
 
@@ -281,19 +281,16 @@
             return '💎';
         }
 
-        // Заменяем 💠 в названии на синий кристалл-картинку
-        function gemName(name) {
-            return name.replace('💠', '<img src="static/gem_mini.webp" style="width:18px;height:18px;object-fit:contain;vertical-align:-4px;margin-right:3px;" alt="">');
-        }
-
         // Скидки: "Название товара": процент. Демо — поставил пару для примера.
         const DISCOUNTS = {
             "💠 980 кристаллов": 20,
             "💠 6480 кристаллов": 15
         };
 
+        function itemLabel(name) { return productLabelHTML('Genshin Impact', name); }
+
         function renderProducts() {
-            renderGroupedProducts('products-grid', serverPrices, currentMethod, 'Genshin Impact', getIcon, gemName, DISCOUNTS);
+            renderGroupedProducts('products-grid', serverPrices, currentMethod, 'Genshin Impact', getIcon, itemLabel, DISCOUNTS);
         }
 
         function flyToCart(button) {
@@ -360,7 +357,7 @@
                 const safeName = encodeURIComponent(name).replace(/'/g, '%27'); // надёжно для любых символов (кавычки, апострофы)
                 container.innerHTML += `
                     <div class="cart-item">
-                        <div class="cart-item-info"><div class="cart-item-name">${gemName(name)}</div><div class="cart-item-price">${price} ₽ / шт</div></div>
+                        <div class="cart-item-info"><div class="cart-item-name">${itemLabel(name)}</div><div class="cart-item-price">${price} ₽ / шт</div></div>
                         <div class="cart-item-controls">
                             <button class="qty-btn" onclick="removeFromCart(decodeURIComponent('${safeName}'))">-</button>
                             <span class="qty-text">${qty}</span>

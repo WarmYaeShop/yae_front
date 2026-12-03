@@ -457,3 +457,42 @@ body.low-end-mode .prod-grid .product-card { animation: none; }
 }
 #step-details input::placeholder { color: #a999b4; }
 #step-details [data-checkout-fields] { row-gap: 14px; }
+
+/* One small shop-art sprite serves product labels in the catalogue and cart. */
+.product-label-icon {
+    display: inline-block;
+    width: 1.4em;
+    height: 1.4em;
+    vertical-align: -.32em;
+    background: url('static/images/product-labels-v1.webp') no-repeat;
+    background-size: 800% 400%;
+}
+.label-gem { background-position: 0.00000% 0.00000%; }
+.label-granule { background-position: 14.28571% 0.00000%; }
+.label-moon { background-position: 28.57143% 0.00000%; }
+.label-hymn { background-position: 42.85714% 0.00000%; }
+.label-choir { background-position: 57.14286% 0.00000%; }
+.label-dress { background-position: 71.42857% 0.00000%; }
+.label-chest { background-position: 85.71429% 0.00000%; }
+.label-card { background-position: 100.00000% 0.00000%; }
+.label-sprout { background-position: 0.00000% 33.33333%; }
+.label-chronicle { background-position: 14.28571% 33.33333%; }
+.label-epic { background-position: 28.57143% 33.33333%; }
+.label-essence { background-position: 42.85714% 33.33333%; }
+.label-supply { background-position: 57.14286% 33.33333%; }
+.label-glory { background-position: 71.42857% 33.33333%; }
+.label-medal { background-position: 85.71429% 33.33333%; }
+.label-railset { background-position: 100.00000% 33.33333%; }
+.label-ticket { background-position: 0.00000% 66.66667%; }
+.label-lunite { background-position: 14.28571% 66.66667%; }
+.label-lunar { background-position: 28.57143% 66.66667%; }
+.label-insider { background-position: 42.85714% 66.66667%; }
+.label-connoisseur { background-position: 57.14286% 66.66667%; }
+.label-wing { background-position: 71.42857% 66.66667%; }
+.label-bike { background-position: 85.71429% 66.66667%; }
+.label-wish { background-position: 100.00000% 66.66667%; }
+.label-mono { background-position: 0.00000% 100.00000%; }
+.label-inter { background-position: 14.28571% 100.00000%; }
+.label-ridu { background-position: 28.57143% 100.00000%; }
+.label-riduplus { background-position: 42.85714% 100.00000%; }
+.label-welcome { background-position: 57.14286% 100.00000%; }

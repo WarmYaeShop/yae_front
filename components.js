@@ -400,10 +400,16 @@ function renderHeader(isGamePage = false) {
             <button class="close-modal-btn" onclick="closeModal('pay-modal')">×</button>
             <div class="pay-status"><span class="pay-dot"></span>Ожидает оплаты</div>
             <h2 id="pay-title">Заказ оформлен</h2>
-            <p class="pay-sub">Остался один шаг — выберите, чем оплатить <span class="pay-arrow">↓</span></p>
+            <p class="pay-sub" id="pay-sub">Остался один шаг — выберите, чем оплатить <span class="pay-arrow">↓</span></p>
             <div class="pay-methods" id="pay-methods"></div>
             <p class="pay-note" id="pay-sbp-help" hidden>Если СБП не открывается, попробуйте открыть ссылку в Яндекс Браузере или временно отключить VPN.</p>
             <button class="pay-go" id="pay-go" disabled onclick="payNow(this)">Выберите способ оплаты</button>
+            <button type="button" class="pay-text-action" id="pay-switch" hidden onclick="showPayMethods(true)">Изменить способ оплаты</button>
+            <details id="pay-link-help" hidden>
+                <summary>Ссылка не открывается?</summary>
+                <p>Если деньги уже списались, дождитесь подтверждения. Если оплаты не было, можно получить новую ссылку на этот заказ.</p>
+                <button type="button" class="pay-text-action" id="pay-renew" onclick="payNow(this, true)">Создать новую ссылку</button>
+            </details>
             <div class="pay-timer" id="pay-timer"></div>
             <p class="pay-note">Окно можно закрыть — оплатить получится позже в «Мои заказы».<br>Если уже оплатили — не платите повторно: статус обновится сам.</p>
             <button type="button" style="margin-top:12px; background:transparent; color:#ff9dc5; border:0; padding:8px; text-decoration:underline; cursor:pointer;" onclick="openPaymentSupport('pay-modal')">Написать в поддержку</button>
@@ -571,6 +577,7 @@ function renderHeader(isGamePage = false) {
                 <h2 id="payment-return-title">Проверяем оплату</h2>
                 <p id="payment-return-text"></p>
             </div>
+            <button type="button" id="payment-return-resume" class="auth-btn-primary" hidden>Вернуться к оплате</button>
             <button id="payment-return-orders" class="auth-btn-primary" onclick="closeModal('payment-return-modal'); openOrdersModal();">Мои заказы</button>
             <button class="receipt-help" onclick="openPaymentSupport('payment-return-modal')">Написать в поддержку</button>
         </div>

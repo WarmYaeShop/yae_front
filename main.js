@@ -251,6 +251,9 @@ function _rub(v) { return Number(v).toLocaleString('ru-RU', { maximumFractionDig
 function openPayModal(d) {
     _pay = { id: d.order_id, token: d.pay_token, methods: d.methods || [], chosen: null,
              deadline: d.expires_in != null ? Date.now() + d.expires_in * 1000 : null };
+    _pay.attempt = savedPayment(_pay);
+    document.getElementById('pay-go').classList.remove('loading');
+    document.getElementById('pay-renew').disabled = false;
     document.getElementById('pay-modal').dataset.supportOrder = d.order_id;
     document.getElementById('pay-title').textContent = 'Заказ #S' + d.order_id + ' оформлен';
     const base = _pay.methods.find(m => !m.fee);
@@ -275,11 +278,35 @@ function openPayModal(d) {
                 <span class="pm-sum">${_rub(m.amount)}</span>
             </button>`;
     }).join('');
-    choosePay(null);
+    showPayMethods(!_pay.attempt);
     clearInterval(_payTimer);
     _payTimer = setInterval(_payTick, 1000);
     _payTick();
     showModal('pay-modal');
+}
+// A checkout URL belongs to one order and one tab. Keep it out of the page URL and analytics.
+function savedPayment(pay) {
+    try {
+        const key = 'yae.pay.' + pay.id;
+        const a = JSON.parse(sessionStorage.getItem(key));
+        if (a && a.token === pay.token && a.until > Date.now() &&
+            new URL(a.url).protocol === 'https:' &&
+            pay.methods.some(m => m.id === a.method && Number(m.amount) === a.amount)) return a;
+        sessionStorage.removeItem(key);
+    } catch {}
+    return null;
+}
+function showPayMethods(selecting) {
+    const pay = _pay;
+    pay.selecting = selecting;
+    document.getElementById('pay-methods').hidden = !selecting;
+    document.getElementById('pay-switch').hidden = selecting;
+    const details = document.getElementById('pay-link-help');
+    details.hidden = selecting;
+    details.open = false;
+    document.getElementById('pay-sub').textContent = selecting
+        ? 'Выберите способ оплаты' : 'Можно продолжить с того места, где вы остановились.';
+    choosePay(pay.attempt?.method || null);
 }
 // Способ выбирается явно — только после этого кнопка оплаты становится активной
 function _payVerb(m) {
@@ -299,6 +326,11 @@ function choosePay(id) {
     if (help) help.hidden = !(m && (m.kind === 'sbp' || m.id === 'sbp' || m.id === 'p_sbp'));
     go.disabled = !m;
     go.classList.toggle('ready', !!m);
+    if (m && _pay.attempt?.method === m.id) {
+        const verb = _pay.attempt.reuseUntil <= Date.now() ? 'Получить новую ссылку на ' : 'Продолжить оплату ';
+        go.textContent = verb + _rub(m.amount) + ' ' + _payVerb(m) + ' →';
+        return;
+    }
     go.innerHTML = m
         ? `Оплатить ${_rub(m.amount)} ${_payVerb(m)} →`
         : 'Выберите способ оплаты';
@@ -314,66 +346,126 @@ function _payTick() {
         el.innerHTML = icon('clock', 'ic-in') + 'Время на оплату вышло — заказ отменён. Оформите его заново.';
         document.querySelectorAll('#pay-methods .pay-method').forEach(b => b.disabled = true);
         const go = document.getElementById('pay-go');
+        document.getElementById('pay-renew').disabled = true;
         if (go) { go.disabled = true; go.classList.remove('ready'); go.textContent = 'Время вышло'; }
         return;
     }
     el.classList.remove('expired');
+    if (!_pay.busy && _pay.attempt && !_pay.attempt.expiryShown && _pay.attempt.reuseUntil <= Date.now()) {
+        _pay.attempt.expiryShown = true;
+        choosePay(_pay.chosen);
+    }
     const mm = String(Math.floor(left / 60)).padStart(2, '0'), ss = String(left % 60).padStart(2, '0');
     el.innerHTML = icon('clock', 'ic-in') + `Заказ отменится через <b>${mm}:${ss}</b>, если его не оплатить`;
 }
-async function payNow(btn) {
-    if (!_pay || !_pay.chosen) return;
-    const method = _pay.chosen;
-    const tiles = document.querySelectorAll('#pay-methods .pay-method');
-    tiles.forEach(b => b.disabled = true);
-    btn.disabled = true; btn.classList.add('loading');
-    const label = btn.innerHTML;
-    btn.innerHTML = 'Создаём ссылку на оплату…';
+async function paymentOptions(id, token) {
+    const res = await fetch('/api/orders/pay_options', {
+        method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({order_id: id, pay_token: token})
+    });
+    return {res, data: await res.json()};
+}
+
+async function payNow(btn, renew = false) {
+    const pay = _pay;
+    if (!pay?.chosen || pay.busy || (pay.deadline && pay.deadline <= Date.now())) return;
+    if (renew && !confirm('Создать новую ссылку на тот же заказ? Если деньги уже списались, нажмите «Отмена» и дождитесь подтверждения.')) return;
+    const method = pay.chosen;
+    const m = pay.methods.find(item => item.id === method);
+    const attempt = pay.attempt?.method === method ? pay.attempt : null;
+    const modal = document.getElementById('pay-modal');
+    const active = () => _pay === pay && modal.classList.contains('active');
+    pay.busy = true;
+    const controls = modal.querySelectorAll('#pay-methods button, #pay-go, #pay-switch, #pay-renew');
+    controls.forEach(b => b.disabled = true);
+    const go = document.getElementById('pay-go');
+    go.classList.add('loading');
+    go.textContent = attempt ? 'Проверяем заказ…' : 'Создаём ссылку на оплату…';
     try {
+        if (attempt) {
+            const {res, data} = await paymentOptions(pay.id, pay.token);
+            if (!active()) return;
+            if (res.status === 400) {
+                closeModal('pay-modal');
+                showPaymentConfirmation(pay.id, pay.token);
+                return;
+            }
+            if (!res.ok || !Array.isArray(data.methods)) throw new Error();
+            if (!data.methods.some(x => x.id === method && Number(x.amount) === attempt.amount)) {
+                openPayModal(data);
+                toast('Условия оплаты изменились. Проверьте сумму и способ.', 'error');
+                return;
+            }
+            if (!renew && attempt.reuseUntil > Date.now()) {
+                leaveForPayment(attempt.url, pay.id, pay.token);
+                return;
+            }
+        }
         const res = await fetch('/api/orders/pay', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ order_id: _pay.id, pay_token: _pay.token, method })
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({order_id: pay.id, pay_token: pay.token, method})
         });
         const data = await res.json();
-        if (data.payment_url) { leaveForPayment(data.payment_url, _pay.id, _pay.token); return; }
-        toast(data.message || data.detail || 'Не удалось создать ссылку на оплату', 'error');
-    } catch (e) {
-        toast('Ошибка соединения. Попробуйте ещё раз', 'error');
+        if (!res.ok || !data.payment_url) {
+            if (active()) toast(data.message || data.detail || 'Не удалось создать ссылку на оплату', 'error');
+            return;
+        }
+        const url = new URL(data.payment_url);
+        if (url.protocol !== 'https:' || url.username || url.password) throw new Error();
+        const until = pay.deadline || Date.now() + 3600000;
+        const reuseUntil = m.provider === 'platega' ? Math.min(until, Date.now() + 15 * 60000) : until;
+        pay.attempt = {url: url.href, method, amount: Number(data.amount ?? m.amount),
+            token: pay.token, until, reuseUntil};
+        try { sessionStorage.setItem('yae.pay.' + pay.id, JSON.stringify(pay.attempt)); } catch {}
+        if (active()) leaveForPayment(url.href, pay.id, pay.token);
+    } catch {
+        if (active()) toast('Не удалось связаться с платёжным сервисом. Попробуйте ещё раз.', 'error');
+    } finally {
+        pay.busy = false;
+        if (_pay === pay) {
+            controls.forEach(b => b.disabled = false);
+            go.classList.remove('loading');
+            choosePay(pay.chosen);
+            _payTick();
+        }
     }
-    btn.classList.remove('loading'); btn.innerHTML = label; btn.disabled = false;
-    tiles.forEach(b => b.disabled = false);
-    _payTick();
 }
 
 window.addEventListener('pageshow', event => {
-    if (!event.persisted || !_pay) return;
-    document.querySelectorAll('#pay-methods .pay-method').forEach(b => b.disabled = false);
-    document.getElementById('pay-go')?.classList.remove('loading');
-    choosePay(_pay.chosen);
-    _payTick();
+    if (new URLSearchParams(location.search).has('paid')) return;
+    if (!event.persisted && performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') return;
+    try {
+        const a = JSON.parse(sessionStorage.getItem(paymentAttemptKey));
+        if (!a?.back || a.page !== location.pathname || Date.now() - a.saved >= 86400000) return;
+        a.back = false;
+        sessionStorage.setItem(paymentAttemptKey, JSON.stringify(a));
+        openPayForOrder(a.orderId, a.token);
+    } catch {}
 });
-// «Оплатить» в «Мои заказы» — то же окно выбора способа
+
 async function openPayForOrder(id, token, btn) {
-    if (!confirm('Если вы УЖЕ оплатили этот заказ — не оплачивайте повторно: статус обновится сам в течение пары минут.\n\nПерейти к оплате?')) return;
     if (btn) btn.disabled = true;
     try {
-        const res = await fetch('/api/orders/pay_options', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ order_id: id, pay_token: token })
-        });
-        if (res.status === 404 || res.status === 405) { if (btn) btn.disabled = false; return repayOrder(id, btn, true); }
-        const data = await res.json();
-        if (data.methods) {
-            closeModal('orders-modal'); openPayModal(data);
-            document.getElementById('pay-title').textContent = 'Оплата заказа #S' + data.order_id;
+        const {res, data} = await paymentOptions(id, token);
+        if (btn && (res.status === 405 || (res.status === 404 && data.detail === 'Not Found'))) {
+            return await repayOrder(id, btn);
         }
-        else toast(data.message || data.detail || 'Не удалось открыть оплату', 'error');
-    } catch (e) {
+        if (res.ok && data.methods) {
+            closeModal('orders-modal');
+            closeModal('payment-return-modal');
+            openPayModal(data);
+            document.getElementById('pay-title').textContent = 'Оплата заказа #S' + data.order_id;
+        } else if (res.status === 400) {
+            closeModal('orders-modal');
+            closeModal('pay-modal');
+            showPaymentConfirmation(id, token);
+            toast(data.detail || 'Проверьте статус заказа', 'info');
+        } else toast(data.message || data.detail || 'Не удалось открыть оплату', 'error');
+    } catch {
         toast('Ошибка соединения. Попробуйте ещё раз', 'error');
+    } finally {
+        if (btn) btn.disabled = false;
     }
-    if (btn) btn.disabled = false;
 }
 
 async function repayOrder(id, btn, skipConfirm) {
@@ -1592,7 +1684,7 @@ const paymentAttemptKey = 'payment_return_order';
 function leaveForPayment(url, orderId, token) {
     try {
         sessionStorage.setItem(paymentAttemptKey, JSON.stringify({
-            orderId: Number(orderId), token: token || '', saved: Date.now()
+            orderId: Number(orderId), token: token || '', saved: Date.now(), back: true, page: location.pathname
         }));
     } catch {}
     window.location.href = url;
@@ -1648,6 +1740,10 @@ function showPaymentConfirmation(orderId, token) {
     returnModal.dataset.receipt = 'waiting';
     const reference = document.getElementById('payment-return-ref');
     reference.hidden = true;
+    const resume = document.getElementById('payment-return-resume');
+    resume.hidden = true;
+    resume.onclick = () => openPayForOrder(id, token, resume);
+    const cancelledReturn = new URLSearchParams(location.search).get('paid') === 'fail';
     const signedIn = !!getSessionToken();
     document.getElementById('payment-return-orders').style.display = signedIn ? '' : 'none';
     showModal('payment-return-modal');
@@ -1685,6 +1781,11 @@ function showPaymentConfirmation(orderId, token) {
             returnModal.dataset.supportOrder = id;
             reference.textContent = 'Заказ #S' + id;
             reference.hidden = false;
+            const unpaid = ['Ожидает оплаты', 'Ошибка оплаты'].includes(order.status);
+            resume.hidden = !(cancelledReturn && unpaid);
+            if (!unpaid) {
+                try { sessionStorage.removeItem('yae.pay.' + id); } catch {}
+            }
             if (['Оплачен', 'Выполнен'].includes(order.status)) returnModal.dataset.receipt = 'success';
             else if (['Отменён', 'Отменен', 'Ошибка оплаты', 'Уточняем данные', 'Проверка оплаты'].includes(order.status)) returnModal.dataset.receipt = 'notice';
             else returnModal.dataset.receipt = 'waiting';

@@ -544,12 +544,12 @@ function epicOrderHTML(order) {
     const offer = order.epic;
     const id = Number(order.id);
     if (!offer || !Number.isSafeInteger(id) || !/^[a-f0-9]{12}$/.test(offer.token)) return '';
-    const buttons = offer.choices.filter(([action]) => ['refund', 'wait', 'faster', 'back', 'sbp', 'p_card', 'card', 'p_site_card', 'p_sberpay', 'p_sbp'].includes(action))
+    const buttons = offer.choices.filter(([action]) => ['refund', 'wait', 'faster', 'back', 'switch', 'resume', 'sbp', 'p_card', 'card', 'p_site_card', 'p_sberpay', 'p_sbp'].includes(action))
         .map(([action, label]) => `<button type="button" class="epic-choice" data-action="${action}"
             onclick="chooseEpicOrder(this,${id},'${offer.token}')">${_escHtml(label)}</button>`).join('');
     const checkout = typeof offer.url === 'string' && /^https:\/\//i.test(offer.url)
         ? `<a class="epic-choice" data-action="pay" rel="noopener noreferrer" href="${_escHtml(offer.url).replace(/"/g, '&quot;')}">Перейти к доплате →</a>` : '';
-    return `<div id="epic-order-${id}" class="epic-order"><div>${_escHtml(offer.text)}</div>${buttons}${checkout}
+    return `<div id="epic-order-${id}" class="epic-order"><div>${_escHtml(offer.text)}</div>${checkout}${buttons}
         <a href="https://t.me/donate_oper" target="_blank" rel="noopener noreferrer">Написать менеджеру</a></div>`;
 }
 
@@ -558,12 +558,19 @@ async function chooseEpicOrder(btn, order_id, token) {
     if (action === 'refund' && !confirm('Запросить возврат? Сначала менеджер проверит заказ.')) return;
     const buttons = btn.parentElement.querySelectorAll('button');
     buttons.forEach(b => b.disabled = true);
+    const previousLink = btn.parentElement.querySelector('[data-action=pay]');
+    if (previousLink) previousLink.removeAttribute('href');
     try {
         const res = await fetch('/api/orders/epic', {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ order_id, token, action })
         });
-        if (res.ok) toast('Выбор сохранён', 'success');
+        if (res.ok) {
+            const data = await res.json();
+            if (data.result && data.result !== 'Принято') toast(data.result, 'info');
+            else if (!['switch', 'resume'].includes(action)) toast('Выбор сохранён', 'success');
+        }
+        else if (res.status === 503 && action !== 'refund') toast('Касса пока не ответила. Если деньги списались, не платите ещё раз. Напишите менеджеру.', 'error');
         else if (res.status === 409) toast('Заказ уже изменился. Проверьте статус.', 'error');
         else throw new Error();
     } catch {
@@ -609,7 +616,7 @@ async function refreshOrdersList() {
         if (!Array.isArray(data.orders)) throw new Error('invalid orders history');
         
         if (data.orders.length > 0) {
-            if (!data.orders.some(o => o.epic?.url || o.epic?.choices?.some(([a]) => a === 'wait' || a === 'back'))) {
+            if (!data.orders.some(o => o.epic?.url || o.epic?.choices?.some(([a]) => a === 'wait' || a === 'back' || a === 'resume'))) {
                 document.getElementById('epic-reminder')?.remove();
             }
             window.__ordersHistory = data.orders;

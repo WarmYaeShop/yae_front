@@ -1431,3 +1431,26 @@ body:has(#payment-return-modal.active) #preloader.hidden { visibility: hidden; t
 .pay-text-action { background: transparent; border: 0; padding: 10px 12px; text-decoration: underline; }
 #pay-link-help { margin: 4px auto 10px; font-size: 13px; color: #dccfe1; }
 #pay-link-help p { margin: 8px 0 0; }
+#epic-reminder {
+    display: block; width: 100%; max-width: 1000px; margin: 0 auto 18px;
+    background: #42233d; border-color: #ffacd1; color: #ffdaea;
+}
+.epic-order {
+    display: grid; gap: 9px; padding: 14px; margin-top: 12px;
+    background: linear-gradient(135deg, #332236, #1d1828);
+    border: 1px solid #68415d; border-radius: 14px;
+    font-size: 14px; color: #f5e5f4; line-height: 1.5;
+}
+.epic-order > div { white-space: pre-line; margin-bottom: 4px; }
+.epic-order a { color: #ffacd1; text-align: center; padding: 6px; }
+.epic-choice {
+    min-height: 44px; padding: 9px; border-radius: 10px;
+    border: 1px solid #916284; color: #fff; background: #30243c;
+    font: inherit; font-weight: 600; cursor: pointer;
+}
+.epic-choice[data-action="wait"] { background: #ffb1d3; color: #321528; }
+.epic-order .epic-choice[data-action="pay"] {
+    padding: 12px; color: #15291e; background: #91efbd; font-weight: 700; text-decoration: none;
+}
+.epic-choice:disabled { opacity: .55; cursor: progress; }
+.epic-choice:focus-visible, .epic-choice:hover { outline: 2px solid #ffacd1; }

@@ -525,6 +525,54 @@ function orderTrackerHTML(order) {
 }
 
 let _ordersRefreshTimer = null;
+async function showEpicReminder() {
+    const main = document.querySelector('main');
+    if (!main || !getSessionToken() || document.getElementById('epic-reminder')) return;
+    try {
+        const res = await fetch('/api/orders/epic', { cache: 'no-store' });
+        if (!res.ok || !(await res.json()).pending) return;
+        const btn = document.createElement('button');
+        btn.id = 'epic-reminder';
+        btn.className = 'epic-choice';
+        btn.textContent = '🌸 Есть вопрос по вашему заказу Genshin · Выбрать вариант →';
+        btn.onclick = openOrdersModal;
+        main.prepend(btn);
+    } catch { /* The full offer is still available in order history. */ }
+}
+
+function epicOrderHTML(order) {
+    const offer = order.epic;
+    const id = Number(order.id);
+    if (!offer || !Number.isSafeInteger(id) || !/^[a-f0-9]{12}$/.test(offer.token)) return '';
+    const buttons = offer.choices.filter(([action]) => ['refund', 'wait', 'faster', 'back', 'sbp', 'p_card', 'card', 'p_site_card', 'p_sberpay', 'p_sbp'].includes(action))
+        .map(([action, label]) => `<button type="button" class="epic-choice" data-action="${action}"
+            onclick="chooseEpicOrder(this,${id},'${offer.token}')">${_escHtml(label)}</button>`).join('');
+    const checkout = typeof offer.url === 'string' && /^https:\/\//i.test(offer.url)
+        ? `<a class="epic-choice" data-action="pay" rel="noopener noreferrer" href="${_escHtml(offer.url).replace(/"/g, '&quot;')}">Перейти к доплате →</a>` : '';
+    return `<div id="epic-order-${id}" class="epic-order"><div>${_escHtml(offer.text)}</div>${buttons}${checkout}
+        <a href="https://t.me/donate_oper" target="_blank" rel="noopener noreferrer">Написать менеджеру</a></div>`;
+}
+
+async function chooseEpicOrder(btn, order_id, token) {
+    const action = btn.dataset.action;
+    if (action === 'refund' && !confirm('Запросить возврат? Сначала менеджер проверит заказ.')) return;
+    const buttons = btn.parentElement.querySelectorAll('button');
+    buttons.forEach(b => b.disabled = true);
+    try {
+        const res = await fetch('/api/orders/epic', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ order_id, token, action })
+        });
+        if (res.ok) toast('Выбор сохранён', 'success');
+        else if (res.status === 409) toast('Заказ уже изменился. Проверьте статус.', 'error');
+        else throw new Error();
+    } catch {
+        toast('Не удалось подтвердить выбор. Проверьте заказ или напишите менеджеру.', 'error');
+    } finally {
+        await refreshOrdersList();
+    }
+}
+
 async function openOrdersModal() {
     showModal('orders-modal');
     // Автообновление статусов, пока окно открыто (раз в 20 секунд)
@@ -561,6 +609,9 @@ async function refreshOrdersList() {
         if (!Array.isArray(data.orders)) throw new Error('invalid orders history');
         
         if (data.orders.length > 0) {
+            if (!data.orders.some(o => o.epic?.url || o.epic?.choices?.some(([a]) => a === 'wait' || a === 'back'))) {
+                document.getElementById('epic-reminder')?.remove();
+            }
             window.__ordersHistory = data.orders;
             container.innerHTML = '';
             data.orders.forEach(o => {
@@ -583,6 +634,7 @@ async function refreshOrdersList() {
                             </div>
                         </div>
                         ${orderTrackerHTML(o)}
+                        ${epicOrderHTML(o)}
                         ${o.status === 'Уточняем данные' ? '<p>' + paymentStatusMessage(o) + '</p>' : ''}
                         ${canPay && o.pay_expires_in ? `<div class="order-pay-left">${icon('clock', 'ic-in')}На оплату осталось ~${Math.max(1, Math.ceil(o.pay_expires_in / 60))} мин</div>` : ''}
                         ${canPay ? `<button onclick="${o.pay_token ? `openPayForOrder(${o.id}, '${o.pay_token}', this)` : `repayOrder(${o.id}, this)`}" style="margin-top: 12px; width: 100%; background: linear-gradient(90deg, #ff4dff, #b300b3); border: none; color: #fff; padding: 10px; border-radius: 9px; font-weight: bold; cursor: pointer; transition: 0.2s; box-shadow: 0 4px 12px rgba(255, 77, 255, 0.25);">${icon('card', 'ic-in ic-white')}Оплатить</button>` : ''}
@@ -1872,6 +1924,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const savedUser = localStorage.getItem('tg_user') || localStorage.getItem('email_user');
     if (savedUser) showUserProfile(JSON.parse(savedUser));
+    if (/^[1-9]\d{0,8}$/.test(params.get('epic')) && getSessionToken()) {
+        openOrdersModal().then(() => document.getElementById('epic-order-' + params.get('epic'))?.scrollIntoView({block:'center'}));
+    } else if (savedUser) showEpicReminder();
     initCheckoutReferral();
     enhancePasswordFields();
     initRememberContact();

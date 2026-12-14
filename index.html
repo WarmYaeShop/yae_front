@@ -177,9 +177,9 @@
         }
         /* Своя точка кадрирования для панорамы. У загрузок через бота остаётся прежнее затемнение. */
         .hero-genshin .hero-art { object-position: 59% top; }
-        .hero-genshin .hero-art[src$="genshin-dawnbreak-dance-v2.webp"] { object-position: var(--dance-focus, 80%) 18%; }
-        .hero-genshin:has(.hero-art[src$="genshin-dawnbreak-dance-v2.webp"])::after {
-            background: var(--dance-shade, radial-gradient(ellipse 42% 65% at 23% 46%, #060c2777, transparent 93%)),
+        .hero-genshin .hero-art[src$="genshin-dawnbreak-comets-v3.webp"] { object-position: 74% 18%; }
+        .hero-genshin:has(.hero-art[src$="genshin-dawnbreak-comets-v3.webp"])::after {
+            background: var(--comet-shade, radial-gradient(ellipse 42% 65% at 23% 46%, #060c2777, transparent 93%)),
                         linear-gradient(0deg, #06092180, transparent 23%);
         }
         .hero-genshin::after {
@@ -211,18 +211,14 @@
         .ice-crest::after { transform: scaleX(-1); }
         .ice-crest svg { width: 58px; filter: drop-shadow(0 0 6px #71cfff); }
         @media (max-width: 700px) {
-            .hero-genshin {
-                --dance-focus: 77.5%;
-                --dance-shade: linear-gradient(90deg, #060c271a, #060c2740 45%, transparent 65%),
-                               radial-gradient(ellipse 52% 82% at 24% 40%, #060c279c, transparent 90%);
-            }
+            .hero-genshin { --comet-shade: radial-gradient(ellipse 55% 78% at 23% 42%, #060c27bc, transparent 92%); }
             .hero-genshin::after {
                 background: linear-gradient(90deg, #0d1127 11%, #0f2445e8 34%, #16274e85 54%, transparent 70%),
                             linear-gradient(0deg, #0b12348c, transparent 32%);
             }
-            .hero-genshin .hero-content { width: 58%; padding: 0 0 21px; }
+            .hero-genshin .hero-content { width: 58%; padding: 0 0 35px 2%; }
             .hero-genshin h2 { font-size: clamp(20px, 6.65vw, 36px); margin-bottom: 6px; }
-            .hero-genshin p { max-width: 175px; font-size: 13px; line-height: 1.4; margin-bottom: 14px; }
+            .hero-genshin p { max-width: 175px; font-size: 13px; line-height: 1.4; margin-bottom: 10px; }
             .hero-genshin .hero-btn { padding: 11px 20px; font-size: 14px; }
             .ice-crest { margin-bottom: 7px; gap: 6px; }
             .ice-crest svg { width: 41px; }
@@ -258,7 +254,7 @@
                 </div>
                 <div class="hero-slide hero-genshin" style="background-color:#1d3a5c;">
                     <img class="hero-art" alt="" data-shop-src="images/banner_genshin.webp"
-                         data-poster="static/images/genshin-dawnbreak-dance-v2.webp" data-replaces="/api/image/banner_genshin.webp?v=1795822326">
+                         data-poster="static/images/genshin-dawnbreak-comets-v3.webp" data-replaces="/api/image/banner_genshin.webp?v=1795822326">
                     <div class="hero-content">
                         <div class="ice-crest" aria-hidden="true">
                             <svg viewBox="-30 -18 60 36" fill="currentColor">

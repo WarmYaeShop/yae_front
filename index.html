@@ -175,10 +175,12 @@
             .hero-content h2 { font-size: clamp(27px, 7vw, 34px); }
             .hero-content p { font-size: 14px; margin-bottom: 16px; }
         }
-        /* Кадр из «Рассвета». Оставляем кинополосы за краями слайда. */
+        /* Своя точка кадрирования для панорамы. У загрузок через бота остаётся прежнее затемнение. */
         .hero-genshin .hero-art { object-position: 59% top; }
-        .hero-genshin .hero-art[src$="genshin-dawnbreak-v1.jpg"] {
-            inset: 50% auto auto 70%; width: auto; height: 135%; transform: translate(-50%, -50%);
+        .hero-genshin .hero-art[src$="genshin-dawnbreak-dance-v2.webp"] { object-position: var(--dance-focus, 80%) 18%; }
+        .hero-genshin:has(.hero-art[src$="genshin-dawnbreak-dance-v2.webp"])::after {
+            background: var(--dance-shade, radial-gradient(ellipse 42% 65% at 23% 46%, #060c2777, transparent 93%)),
+                        linear-gradient(0deg, #06092180, transparent 23%);
         }
         .hero-genshin::after {
             background:
@@ -189,9 +191,9 @@
         .hero-genshin .hero-content { width: 47%; padding: 0 0 8px; text-align: center; }
         .hero-genshin h2 {
             font-size: clamp(36px, 5vw, 56px); color: #f3fbff; margin-bottom: 8px;
-            text-shadow: 0 2px 6px #101830, 0 0 22px #81ceff73;
+            text-shadow: 0 2px 6px #050920, 0 0 18px #33548980;
         }
-        .hero-genshin p { margin: 0 auto 24px; color: #dfedff; text-wrap: balance; text-shadow: 0 1px 5px #0e1433; }
+        .hero-genshin p { margin: 0 auto 24px; color: #dfedff; text-wrap: balance; text-shadow: 0 1px 5px #050920, 0 0 9px #040618; }
         .hero-genshin .hero-btn {
             color: #11254d; padding-inline: 28px;
             background: linear-gradient(115deg, #effcff, #b2dcff);
@@ -209,13 +211,17 @@
         .ice-crest::after { transform: scaleX(-1); }
         .ice-crest svg { width: 58px; filter: drop-shadow(0 0 6px #71cfff); }
         @media (max-width: 700px) {
-            .hero-genshin .hero-art[src$="genshin-dawnbreak-v1.jpg"] { left: 75%; }
+            .hero-genshin {
+                --dance-focus: 77.5%;
+                --dance-shade: linear-gradient(90deg, #060c271a, #060c2740 45%, transparent 65%),
+                               radial-gradient(ellipse 52% 82% at 24% 40%, #060c279c, transparent 90%);
+            }
             .hero-genshin::after {
                 background: linear-gradient(90deg, #0d1127 11%, #0f2445e8 34%, #16274e85 54%, transparent 70%),
                             linear-gradient(0deg, #0b12348c, transparent 32%);
             }
-            .hero-genshin .hero-content { width: 58%; padding: 0 0 21px 2%; }
-            .hero-genshin h2 { font-size: clamp(22px, 6.65vw, 36px); margin-bottom: 6px; }
+            .hero-genshin .hero-content { width: 58%; padding: 0 0 21px; }
+            .hero-genshin h2 { font-size: clamp(20px, 6.65vw, 36px); margin-bottom: 6px; }
             .hero-genshin p { max-width: 175px; font-size: 13px; line-height: 1.4; margin-bottom: 14px; }
             .hero-genshin .hero-btn { padding: 11px 20px; font-size: 14px; }
             .ice-crest { margin-bottom: 7px; gap: 6px; }
@@ -252,7 +258,7 @@
                 </div>
                 <div class="hero-slide hero-genshin" style="background-color:#1d3a5c;">
                     <img class="hero-art" alt="" data-shop-src="images/banner_genshin.webp"
-                         data-poster="static/images/genshin-dawnbreak-v1.jpg" data-replaces="/api/image/banner_genshin.webp?v=1795822326">
+                         data-poster="static/images/genshin-dawnbreak-dance-v2.webp" data-replaces="/api/image/banner_genshin.webp?v=1795822326">
                     <div class="hero-content">
                         <div class="ice-crest" aria-hidden="true">
                             <svg viewBox="-30 -18 60 36" fill="currentColor">

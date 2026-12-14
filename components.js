@@ -318,7 +318,7 @@ function renderHeader(isGamePage = false) {
         <div class="preloader-bar"></div>
     </div>
     <img id="sakura-tree" data-shop-src="static/sakura_tree.webp" alt="" style="background-image:none; object-fit:contain; object-position:left top;">
-    <div id="sakura-container"></div>
+    <div id="sakura-container" aria-hidden="true"></div>
 
     <div class="modal-overlay" id="safety-modal" onclick="closeModal('safety-modal', event)">
         <div class="custom-modal" onclick="event.stopPropagation()">
@@ -393,14 +393,20 @@ function renderHeader(isGamePage = false) {
                 <div><div style="color:#fff;font-weight:bold;">Дерево сакуры</div><div style="color:#a097b0;font-size:12px;">Показывать ветвь на фоне</div></div>
                 <label class="switch"><input type="checkbox" id="toggle-tree" onchange="updateSetting('tree', this.checked)"><span class="slider"></span></label>
             </div>
-            <div class="setting-row" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #3a2b4d;">
-                <div><div style="color:#fff;font-weight:bold;">Лепестки</div><div style="color:#a097b0;font-size:12px;">Падающая сакура</div></div>
-                <label class="switch"><input type="checkbox" id="toggle-petals" onchange="updateSetting('petals', this.checked)"><span class="slider"></span></label>
-            </div>
+            <fieldset class="weather-control" aria-describedby="weather-hint">
+                <legend>Снег и лепестки</legend>
+                <div class="weather-options">
+                    <label><input type="radio" name="weather" value="auto"><span>Авто</span></label>
+                    <label><input type="radio" name="weather" value="snow"><span>Снег</span></label>
+                    <label><input type="radio" name="weather" value="petals"><span>Лепестки</span></label>
+                    <label><input type="radio" name="weather" value="off"><span>Выкл.</span></label>
+                </div>
+                <div id="weather-hint"></div>
+            </fieldset>
             <div style="margin-top:14px;">
                 <div style="color:#fff;font-weight:bold;margin-bottom:4px;">${icon('sparkle', 'ic-in')}Качество эффектов</div>
                 <div style="color:#a097b0;font-size:12px;margin-bottom:10px;">«Авто» само подберёт под ваше устройство</div>
-                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <div class="quality-options">
                     <button class="fx-btn" data-fx="auto" onclick="updateFx('auto')">${icon('wand', 'ic-in')}Авто</button>
                     <button class="fx-btn" data-fx="max" onclick="updateFx('max')">${icon('sparkle', 'ic-in')}Максимум</button>
                     <button class="fx-btn" data-fx="mid" onclick="updateFx('mid')">${icon('gauge', 'ic-in')}Средний</button>

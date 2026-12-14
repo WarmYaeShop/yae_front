@@ -929,6 +929,7 @@ function applySettings() {
     document.body.classList.toggle('no-petals', isPetalsOff);
     document.body.classList.toggle('low-end-mode', fx === 'low');
     document.body.classList.toggle('fx-max', fx === 'max');
+    renderWeather();
 }
 function updateSetting(key, val) { localStorage.setItem('setting_' + key, val); applySettings(); }
 function highlightFxButtons() {
@@ -943,7 +944,7 @@ function highlightFxButtons() {
 }
 function openSettingsModal() {
     document.getElementById('toggle-tree').checked = localStorage.getItem('setting_tree') !== 'false';
-    document.getElementById('toggle-petals').checked = localStorage.getItem('setting_petals') !== 'false';
+    renderWeather();
     highlightFxButtons();
     showModal('settings-modal');
 }
@@ -1034,13 +1035,82 @@ function createPetal() {
     container.appendChild(petal);
     setTimeout(() => petal.remove(), duration * 1000);
 }
-// Частота появления: на «Максимуме» — как в оригинале, на «Среднем» — вдвое реже
-let _petalTick = 0;
-setInterval(() => {
-    _petalTick++;
-    if (fxMode() !== 'max' && _petalTick % 2) return;
-    createPetal();
-}, window.innerWidth <= 768 ? 600 : 330);
+// Общий выбор на устройстве. Учитываем старое отключение лепестков.
+const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+const compactWeather = matchMedia('(max-width: 768px)');
+let petalTimer;
+function weatherChoice() {
+    if (localStorage.getItem('setting_petals') === 'false') return 'off';
+    const value = localStorage.getItem('setting_weather');
+    return value === 'snow' || value === 'petals' ? value : 'auto';
+}
+function renderWeather() {
+    const layer = document.getElementById('sakura-container');
+    if (!layer) return;
+    const choice = weatherChoice();
+    const fx = fxMode();
+    const hints = {
+        auto: 'Снег в Genshin Impact, лепестки в остальных разделах',
+        snow: 'Снег на главной и во всех играх',
+        petals: 'Лепестки сакуры на главной и во всех играх',
+        off: 'Снег и лепестки выключены'
+    };
+    const effect = choice === 'auto' ? document.body.dataset.weather || 'petals' : choice;
+    const paused = motionPreference.matches || fx === 'low';
+    const hint = document.getElementById('weather-hint');
+    if (hint) {
+        hint.textContent = !paused || choice === 'off' ? hints[choice] : motionPreference.matches
+            ? 'Анимация отключена в настройках устройства'
+            : 'В режиме «Эконом» снег и лепестки не показываются';
+    }
+    const option = document.querySelector('input[name="weather"][value="' + choice + '"]');
+    if (option) option.checked = true;
+
+    const active = paused ? 'off' : effect;
+    const small = compactWeather.matches;
+    const state = active + '-' + fx + '-' + small;
+    if (layer.dataset.state === state) return;
+    layer.dataset.state = state;
+    clearInterval(petalTimer);
+    layer.replaceChildren();
+    layer.classList.toggle('snowfall', active === 'snow');
+    if (active === 'off') return;
+    if (active === 'petals') {
+        petalTimer = setInterval(createPetal, (small ? 600 : 330) * (fx === 'max' ? 1 : 2));
+        return;
+    }
+    // Один набор на экран. У разных снежинок разная глубина и начальная высота.
+    const count = fx === 'max' ? (small ? 30 : 54) : (small ? 18 : 32);
+    const flakes = document.createDocumentFragment();
+    for (let i = 0; i < count; i++) {
+        const flake = document.createElement('span');
+        const crystal = i % 7 === 0;
+        const depth = Math.random();
+        const duration = 10 + (1 - depth) * 10;
+        const size = crystal ? 10 + depth * 5 : 2 + depth * 3;
+        flake.className = crystal ? 'snowflake crystal' : 'snowflake';
+        flake.style.left = (i + Math.random()) * 100 / count + '%';
+        flake.style.width = size + 'px';
+        flake.style.setProperty('--drift', (Math.random() * 56 - 28) + 'px');
+        flake.style.opacity = .35 + depth * .5;
+        flake.style.animationDuration = duration + 's';
+        flake.style.animationDelay = -Math.random() * duration + 's';
+        flakes.appendChild(flake);
+    }
+    layer.appendChild(flakes);
+}
+document.querySelector('.weather-options')?.addEventListener('change', event => {
+    const value = event.target.value;
+    if (value === 'auto') localStorage.removeItem('setting_weather');
+    else if (value !== 'off') localStorage.setItem('setting_weather', value);
+    updateSetting('petals', value !== 'off');
+});
+motionPreference.addEventListener?.('change', renderWeather);
+compactWeather.addEventListener?.('change', renderWeather);
+window.addEventListener('pageshow', event => { if (event.persisted) applySettings(); });
+window.addEventListener('storage', event => {
+    if (['setting_petals', 'setting_weather'].includes(event.key)) applySettings();
+});
 
 // --- АНИМАЦИЯ ЦЕНЫ (плавная прокрутка цифр) ---
 function animateNumber(el, to, suffix = ' ₽') {

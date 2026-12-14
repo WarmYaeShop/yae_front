@@ -54,7 +54,7 @@
     <link rel="preload" href="/static/fonts/marckscript-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/static/fonts/grandstander-yae.woff" as="font" type="font/woff" crossorigin>
     <link rel="preload" href="/static/fonts/roboto-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="styles.css?v=20261212-epic2">
+    <link rel="stylesheet" href="styles.css?v=20261214-snow">
     <style>
         @font-face {
           font-family: 'Spectral';
@@ -100,6 +100,12 @@
         .game-card:focus-visible { outline: 2px solid #ffacd3; outline-offset: 4px; }
         .game-icon-container { position: relative; width: 100%; aspect-ratio: 1; overflow: hidden; isolation: isolate; border: 1px solid #4a3b5d; border-radius: 15px; margin-bottom: 13px; background: #241b31; }
         .game-icon-container img { display: block; width: 100%; height: 100%; object-fit: cover; }
+        .game-card[href="/genshin"] .game-icon-container { border-color: #9ad7ffcf; }
+        .icon-frost {
+            position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+            background: linear-gradient(135deg, #6bbaffb3, transparent 24%, transparent 76%, #76beffab);
+            box-shadow: inset 0 0 12px #a5e6ffba;
+        }
         .game-name { font-size: 16px; font-weight: 700; line-height: 1.25; letter-spacing: -.015em; }
         @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
             body:not(.low-end-mode) .game-card-face { transition: transform .32s ease-out, border-color .2s; }
@@ -227,7 +233,7 @@
             .game-name { font-size: 14px; }
         }
     </style>
-    <script src="components.js?v=20261214-art"></script>
+    <script src="components.js?v=20261214-snow"></script>
 </head>
 <body>
 
@@ -305,6 +311,28 @@
                 <div class="game-card-face">
                     <div class="game-icon-container">
                         <img data-shop-src="images/Genshin_Impact.webp" alt="">
+                        <svg class="icon-frost" aria-hidden="true" viewBox="0 0 200 200" fill="none">
+                            <defs>
+                                <linearGradient id="glacier" x2=".6" y2="1">
+                                    <stop stop-color="#f8ffff"/><stop offset=".45" stop-color="#94dfff"/>
+                                    <stop offset="1" stop-color="#669cef" stop-opacity=".28"/>
+                                </linearGradient>
+                                <path id="ice-twig" d="M0-12V12M-4-9 0-5 4-9M-4 9 0 5 4 9"/>
+                                <path id="ice-shine" d="M0-7 1-1 6 0 1 1 0 7-1 1-6 0-1-1Z" fill="white"/>
+                            </defs>
+                            <g fill="url(#glacier)" stroke="#efffff" stroke-width=".7">
+                                <path d="M0 81 5 55 13 40 7 42 13 25 27 19 24 11 45 15 39 7 62 10 71 4 96 0H0Z"/>
+                                <path d="M0 38 14 14 38 0H0Z M25 4 40 21 37 8 55 5 34 2Z M3 30 5 63 18 29 10 35Z"/>
+                                <path d="M200 119 193 149 180 167 181 156 168 183 153 176 160 188 122 200H200Z"/>
+                                <path d="M182 194 171 169 184 177 194 139 197 177 200 188 185 200 145 197 166 185 162 178Z"/>
+                            </g>
+                            <path fill="#f3ffff" opacity=".85" d="M0 40 9 13 39 0H0Z M3 23 14 20 24 8 19 23Z M166 185 185 193 151 197Z M184 177 194 139 192 172Z M195 182 200 159V200H173Z"/>
+                            <g stroke="white" stroke-width="1.6" stroke-linecap="round" transform="translate(22 22) rotate(15)" style="filter:drop-shadow(0 1px 2px #377ac5)">
+                                <use href="#ice-twig"/><use href="#ice-twig" transform="rotate(60)"/><use href="#ice-twig" transform="rotate(120)"/>
+                            </g>
+                            <use href="#ice-shine" x="48" y="13"/><use href="#ice-shine" x="164" y="183"/>
+                            <use href="#ice-shine" x="188" y="157"/>
+                        </svg>
                     </div>
                     <div class="game-name">Genshin Impact</div>
                 </div>
@@ -386,7 +414,7 @@
 
     <script>renderFooter();</script>
 
-    <script src="main.js?v=20261214-art"></script>
+    <script src="main.js?v=20261214-snow"></script>
     <script>
         // --- Карусель-баннер ---
         (function () {

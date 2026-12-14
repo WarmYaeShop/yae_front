@@ -324,7 +324,7 @@ input:-webkit-autofill:active {
     transform: translateX(-50%) translateY(180%);
     max-width: 680px; width: calc(100% - 28px);
     background: linear-gradient(145deg, #221a2e, #15101d);
-    border: 1px solid #ff7eb3; border-radius: 14px;
+    border: 1px solid #8e5e7f; border-radius: 16px;
     padding: 14px 18px; display: flex; align-items: center; gap: 14px;
     /* z-index ниже модалок (2000): баннер не перекрывает открытые окна */
     box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 1900;
@@ -335,7 +335,7 @@ input:-webkit-autofill:active {
 .cookie-banner .ck-short { display: none; }
 .cookie-banner a { color: #ff7eb3; }
 .cookie-banner button {
-    flex-shrink: 0; background: linear-gradient(90deg,#ff4dff,#b300b3); color: #fff;
+    flex-shrink: 0; background: #ffbad3; color: #371326;
     border: none; padding: 10px 22px; border-radius: 10px; font-weight: bold; cursor: pointer; transition: 0.25s;
 }
 .cookie-banner button:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(179,0,179,0.4); }
@@ -1201,8 +1201,6 @@ body.low-end-mode #auth-modal .tier-progress-fill { transition: none; }
 .ic.ic-hero { width: 52px; height: 52px; stroke-width: 1.4; filter: drop-shadow(0 0 12px rgba(255, 126, 179, 0.35)); }
 .badge .ic { width: 18px; height: 18px; }
 .how-ic .ic { width: 44px; height: 44px; stroke-width: 1.5; }
-#cart-float-btn .cfb-icon .ic { width: 22px; height: 22px; display: block; }
-.cart-header .ic { margin: 0 auto 0 8px; width: 20px; height: 20px; }
 .fx-btn { display: inline-flex; align-items: center; }
 .tg-reviews-link { display: inline-flex; align-items: center; }
 /* На заливке цветом градиентная обводка теряется — там иконки белые */
@@ -1227,6 +1225,12 @@ body.low-end-mode #auth-modal .tier-progress-fill { transition: none; }
     .logo-link { font-size: 17px; }
     .header-back { margin-right: 0; width: 34px; height: 34px; justify-content: center; border-radius: 50%; background: rgba(255, 126, 179, 0.1); font-size: 18px; }
     .header-back span { display: none; }
+}
+
+@media (max-width: 359px) {
+    header { padding-inline: 9px; }
+    .header-right { gap: 8px; }
+    .logo-link { font-size: 15px; }
 }
 
 /* --- Пасхалка лисички: остановка, прыжок, лепестки, облачко с акцией --- */

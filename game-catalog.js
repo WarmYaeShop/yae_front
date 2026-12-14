@@ -51,6 +51,7 @@ function showMethod(method) {
     document.getElementById('method-switcher').classList.toggle('uid-active', method === 'uid');
     for (const name of ['login', 'uid']) {
         document.getElementById('btn-' + name).classList.toggle('active', method === name);
+        document.getElementById('btn-' + name).setAttribute('aria-pressed', String(method === name));
         document.getElementById('form-' + name).classList.toggle('active', method === name);
     }
     if (catalogReady) {
@@ -186,7 +187,7 @@ async function fetchPrices() {
     }
     const uidAvailable = Object.values(serverPrices.uid || {}).some(price => Number(price) > 0);
     const uidLabel = document.getElementById('uid-availability');
-    if (uidLabel) uidLabel.textContent = uidAvailable ? '(мгновенно)' : '(пока недоступно)';
+    if (uidLabel) uidLabel.textContent = uidAvailable ? 'ID и сервер' : 'Пока недоступно';
     catalogReady = true;
     showMethod(currentMethod);
     hidePreloader();
@@ -196,7 +197,169 @@ async function fetchPrices() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+    initCatalogCart();
     showMethod(readSavedMethod());
     fetchPrices();
     loadCatalogDetails();
 });
+
+function flyToCart(button) {
+    // Корзина за экраном (телефон) — лепесток летит к плавающей кнопке корзины
+    const header = document.getElementById('cart-header');
+    const fab = document.getElementById('cart-float-btn');
+    const vis = r => r && r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < window.innerHeight;
+    const hr = header ? header.getBoundingClientRect() : null;
+    const fr = fab ? fab.getBoundingClientRect() : null;
+    let destX, destY, bounceEl = null;
+    if (vis(hr)) { destX = hr.left + hr.width / 2; destY = hr.top + hr.height / 2; bounceEl = header; }
+    else if (vis(fr)) { destX = fr.left + fr.width / 2; destY = fr.top + fr.height / 2; bounceEl = fab; }
+    else return;
+    const b = button.getBoundingClientRect();
+    const sx = b.left + b.width / 2, sy = b.top + b.height / 2;
+    const p = document.createElement('div'); p.classList.add('flying-cart-petal'); document.body.appendChild(p);
+    p.style.left = sx + 'px'; p.style.top = sy + 'px';
+    requestAnimationFrame(() => { p.style.transform = `translate(${destX - sx}px, ${destY - sy}px) scale(0.3) rotate(720deg)`; p.style.opacity = '0.5'; });
+    setTimeout(() => { p.remove(); if (bounceEl) { bounceEl.classList.add('catch-bounce'); setTimeout(() => bounceEl.classList.remove('catch-bounce'), 300); } }, 500);
+}
+
+function addToCart(event, productName) {
+    cart[productName] = (cart[productName] || 0) + 1;
+    updateCartUI();
+    if (event?.currentTarget && !document.body.classList.contains('low-end-mode') &&
+        !matchMedia('(prefers-reduced-motion: reduce)').matches) flyToCart(event.currentTarget);
+}
+
+function removeFromCart(name) {
+    if (cart[name]) { cart[name]--; if (cart[name] <= 0) delete cart[name]; }
+    updateCartUI();
+    if (Object.keys(cart).length === 0) { prevStep(); }
+}
+
+// Общая корзина четырёх игр. Источник количества один и для выдачи поиска, и для заказа.
+function syncCatalogButtons() {
+    for (const plus of document.querySelectorAll('#products-grid .buy-btn')) {
+        const name = decodeURIComponent(plus.dataset.name);
+        const qty = cart[name] || 0;
+        const card = plus.closest('.product-card');
+        const minus = card.querySelector('.minus-btn');
+        card.classList.toggle('in-cart', qty > 0);
+        card.querySelector('.card-count').textContent = qty || '';
+        plus.textContent = qty ? '+' : 'В корзину';
+        const label = productDisplayName(name);
+        plus.setAttribute('aria-label', (qty ? 'Добавить ещё один' : 'В корзину') + ' · ' + label);
+        minus.setAttribute('aria-label', 'Убрать один · ' + label);
+        if (!qty && minus === document.activeElement) plus.focus({preventScroll:true});
+    }
+}
+
+function updateCartUI() {
+    saveMethodCart();
+    syncCatalogButtons();
+    const items = document.getElementById('cart-items-container');
+    const focused = items.contains(document.activeElement) ? document.activeElement : null;
+    const entries = Object.entries(cart);
+    const rows = [];
+    let sum = 0, count = 0;
+    for (const [name, qty] of entries) {
+        const price = Number(serverPrices[currentMethod][name]) || 0;
+        count += qty;
+        sum += price * qty;
+        const row = document.createElement('div');
+        row.className = 'cart-item';
+        row.innerHTML = `<div class="cart-item-info">
+            <div class="cart-item-name">${itemLabel(name)}</div>
+            <div class="cart-item-price">${_rub(price * qty)}${qty > 1 ? ' <small>' + qty + ' × ' + _rub(price) + '</small>' : ''}</div>
+        </div><div class="cart-item-controls">
+            <button type="button" class="qty-btn" data-change="-1">−</button>
+            <span class="qty-text">${qty}</span>
+            <button type="button" class="qty-btn" data-change="1">+</button>
+        </div>`;
+        for (const btn of row.querySelectorAll('.qty-btn')) {
+            btn.dataset.name = name;
+            const action = btn.dataset.change === '1' ? 'Добавить' : 'Убрать';
+            btn.setAttribute('aria-label', action + ' один · ' + productDisplayName(name));
+        }
+        rows.push(row);
+    }
+    const empty = !entries.length;
+    if (empty) {
+        const message = document.createElement('div');
+        message.className = 'cart-empty';
+        message.innerHTML = icon('bag') + '<strong>Корзина пуста</strong><span>Выберите товары в каталоге</span>';
+        rows.push(message);
+    }
+    items.replaceChildren(...rows);
+    if (focused) {
+        const next = [...items.querySelectorAll('.qty-btn')].find(btn =>
+            btn.dataset.name === focused.dataset.name && btn.dataset.change === focused.dataset.change);
+        (next || items.querySelector('.qty-btn') || document.getElementById('cart-box')).focus({preventScroll:true});
+    }
+    const total = document.getElementById('cart-total-price');
+    total.textContent = _rub(sum);
+    total.dataset.val = sum;
+    setCheckoutTotal(sum);
+    document.getElementById('btn-continue').disabled = empty;
+    document.getElementById('cart-count').textContent = count || '';
+    const shortcut = document.getElementById('cart-float-btn');
+    shortcut.hidden = empty;
+    shortcut.querySelector('.cfb-count').textContent = count;
+    shortcut.querySelector('.cfb-sum').textContent = _rub(sum);
+}
+
+function showCartTop() {
+    const box = document.getElementById('cart-box');
+    box.scrollTop = 0;
+    if (matchMedia('(max-width: 950px)').matches) {
+        box.scrollIntoView({block:'start', behavior:'instant'});
+    }
+}
+
+function initCatalogCart() {
+    const box = document.getElementById('cart-box');
+    const shortcut = document.getElementById('cart-float-btn');
+    const list = document.getElementById('cart-items-container');
+    list.addEventListener('click', event => {
+        const btn = event.target.closest('.qty-btn');
+        if (!btn) return;
+        if (btn.dataset.change === '1') addToCart(null, btn.dataset.name);
+        else removeFromCart(btn.dataset.name);
+    });
+    shortcut.addEventListener('click', () => {
+        showCartTop();
+        box.focus({preventScroll:true});
+    });
+    document.getElementById('cart-browse').addEventListener('click', () => {
+        document.getElementById('products-grid').scrollIntoView({block:'start', behavior:'instant'});
+    });
+    // Скрываем кнопку только там, где корзина действительно видна над плашкой cookie.
+    const banner = document.getElementById('cookie-banner');
+    let observer, lastHeight;
+    function reserveSpace() {
+        const height = banner?.classList.contains('show')
+            ? banner.offsetHeight + (parseFloat(getComputedStyle(banner).bottom) || 0) + 8 : 0;
+        if (height === lastHeight) return;
+        lastHeight = height;
+        document.documentElement.style.setProperty('--cookie-space', height + 'px');
+        if ('IntersectionObserver' in window) {
+            observer?.disconnect();
+            observer = new IntersectionObserver(([entry]) => {
+                shortcut.classList.toggle('at-cart', entry.isIntersecting);
+            }, {rootMargin:'0px 0px -' + (64 + height) + 'px 0px'});
+            observer.observe(box);
+        }
+    }
+    if (banner) {
+        new MutationObserver(reserveSpace).observe(banner, {attributes:true, attributeFilter:['class']});
+        if ('ResizeObserver' in window) new ResizeObserver(reserveSpace).observe(banner);
+        else window.addEventListener('resize', reserveSpace);
+    }
+    if (!('IntersectionObserver' in window)) {
+        const checkPosition = () => {
+            const rect = box.getBoundingClientRect();
+            shortcut.classList.toggle('at-cart', rect.top < innerHeight - 64 - lastHeight && rect.bottom > 0);
+        };
+        window.addEventListener('scroll', checkPosition, {passive:true});
+        window.addEventListener('resize', checkPosition);
+    }
+    reserveSpace();
+}

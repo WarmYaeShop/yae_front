@@ -54,7 +54,7 @@
     <link rel="preload" href="/static/fonts/marckscript-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/static/fonts/grandstander-yae.woff" as="font" type="font/woff" crossorigin>
     <link rel="preload" href="/static/fonts/roboto-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="styles.css?v=20261214-snow">
+    <link rel="stylesheet" href="styles.css?v=20261214-rose">
     <style>
         @font-face {
           font-family: 'Spectral';
@@ -73,11 +73,23 @@
           unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
         }
         /* --- ГЛАВНАЯ СТРАНИЦА --- */
-        main { max-width: 1200px; margin: 0 auto; padding: 40px 20px; position: relative; z-index: 5; }
+        /* Вылетающие при прокрутке карточки не должны расширять мобильную страницу. */
+        main { overflow-x: clip; max-width: 1200px; margin: 0 auto; padding: 40px 20px; position: relative; z-index: 5; }
         .main-title {
             margin: 0 0 14px; text-align: center; color: #fff0ef;
             font: 500 clamp(36px, 4.3vw, 62px)/1.12 'Spectral', Georgia, serif;
             letter-spacing: -.035em; overflow-wrap: anywhere; filter: none;
+        }
+        .main-title { display: flex; align-items: center; justify-content: center; gap: clamp(10px,2vw,24px); }
+        .main-title::before, .main-title::after {
+            content: ''; width: clamp(38px, 8vw, 104px); height: 12px;
+            background: linear-gradient(90deg, transparent, #faabc9b3) left center / calc(100% - 16px) 1px no-repeat,
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 0Q7 5 12 6Q7 7 6 12Q5 7 0 6Q5 5 6 0' fill='%23ffb6d2'/%3E%3C/svg%3E") right center / 12px no-repeat;
+        }
+        .main-title::after { transform: scaleX(-1); }
+        @media (max-width: 520px) {
+            .main-title { font-size: clamp(28px, 8.6vw, 36px); }
+            .main-title::before, .main-title::after { width: 12px; flex: none; }
         }
         .trust-badges {
             display: flex; align-items: baseline; justify-content: center; flex-wrap: wrap;
@@ -160,13 +172,41 @@
         .hero-content p { color: #d8c3e0; font-size: 16px; margin: 0 0 26px; line-height: 1.5; max-width: 400px; }
         .hero-btn { background: #ffd0dd; color: #3a1b2d; border: none; padding: 12px 22px; border-radius: 12px; font: 700 15px/1.2 'Roboto', sans-serif; cursor: pointer; transition: transform .2s, background .2s; }
         .hero-btn:hover { transform: translateY(-1px); background: #ffe1e9; }
-        .hero-arrow { position: absolute; bottom: 13px; z-index: 4; background: rgba(0,0,0,0.45); border: 1px solid rgba(255,126,179,0.4); color: #fff; width: 36px; height: 36px; border-radius: 50%; font-size: 22px; line-height: 1; font-weight: bold; cursor: pointer; transition: 0.3s; display: flex; align-items: center; justify-content: center; }
-        .hero-arrow:hover { background: #ff7eb3; box-shadow: 0 0 15px rgba(255,126,179,0.5); }
-        .hero-arrow.left { right: 58px; }
-        .hero-arrow.right { right: 14px; }
-        .hero-dots { position: absolute; bottom: 20px; left: min(50%, 100% - 155px); transform: translateX(-50%); z-index: 4; display: flex; gap: 8px; }
-        .hero-dots span { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.4); cursor: pointer; transition: 0.3s; }
-        .hero-dots span.active { background: #ff7eb3; width: 26px; border-radius: 5px; }
+        .hero-arrow {
+            position: absolute; bottom: 12px; z-index: 4; width: 38px; height: 38px;
+            display: grid; place-items: center; padding: 0; border-radius: 50%; cursor: pointer;
+            background: #100e20a8; border: 1px solid #ffffff59; color: white; transition: background .2s;
+        }
+        .hero-arrow::before { content: ''; width: 8px; height: 8px; border: solid currentColor; border-width: 2px 2px 0 0; }
+        .hero-arrow.left { right: 59px; }
+        .hero-arrow.right { right: 13px; }
+        .hero-arrow.left::before { transform: translateX(2px) rotate(-135deg); }
+        .hero-arrow.right::before { transform: translateX(-2px) rotate(45deg); }
+        .hero-arrow:hover { background: #683957; }
+        .hero-dots {
+            display: flex; position: absolute; bottom: 10px; left: min(50%, 100% - 168px);
+            transform: translateX(-50%); z-index: 4; border-radius: 30px;
+        }
+        .hero-dots button {
+            display: grid; place-items: center; width: 24px; height: 32px;
+            padding: 0; background: none; border: 0; border-radius: 8px; cursor: pointer;
+        }
+        .hero-dots button::before {
+            content: ''; width: 8px; height: 8px; border-radius: 8px; background: #ffffff9e;
+            box-shadow: 0 1px 5px #14082099; transition: width .22s;
+        }
+        .hero-dots button.active::before { width: 21px; background: #ff91bb; }
+        .hero-carousel button:focus-visible { outline: 2px solid white; outline-offset: 1px; }
+        @media (max-width: 700px) {
+            .hero-dots { bottom: 5px; }
+            .hero-arrow { bottom: 9px; }
+        }
+        @media (max-width: 369px) {
+            .hero-content { padding-inline: 16px; }
+            .hero-carousel .hero-content p { font-size: 13px; line-height: 1.34; margin-bottom: 10px; }
+            .hero-carousel .hero-content h2 { font-size: 23px; }
+            .hero-carousel .hero-genshin h2 { font-size: 20px; }
+        }
         .hero-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255,255,255,0.12); z-index: 4; }
         .hero-progress-bar { height: 100%; width: 0; background: linear-gradient(90deg, #ff7eb3, #ff4dff); box-shadow: 0 0 10px rgba(255,126,179,0.6); }
         @media (max-width: 700px) {
@@ -228,7 +268,7 @@
             main { padding-top: 22px; }
             .trust-badges { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 24px; }
             .trust-badges .badge { flex-direction: column; align-items: center; text-align: center; overflow-wrap: anywhere; font-size: 12px; gap: 4px; }
-            .trust-badges .ic { width: 13px; height: 13px; }
+            .trust-badges .ic { width: 18px; height: 18px; }
             .game-grid { gap: 12px; }
             .game-card { width: calc(50% - 6px); }
             .game-card-face { padding: 10px; }
@@ -295,8 +335,8 @@
                     </div>
                 </div>
             </div>
-            <button class="hero-arrow left" onclick="heroMove(-1)">❮</button>
-            <button class="hero-arrow right" onclick="heroMove(1)">❯</button>
+            <button class="hero-arrow left" aria-label="Предыдущий баннер" onclick="heroMove(-1)"></button>
+            <button class="hero-arrow right" aria-label="Следующий баннер" onclick="heroMove(1)"></button>
             <div class="hero-dots" id="heroDots"></div>
             <div class="hero-progress"><div class="hero-progress-bar" id="heroProgress"></div></div>
         </div>
@@ -416,7 +456,7 @@
 
     <script>renderFooter();</script>
 
-    <script src="main.js?v=20261214-snow"></script>
+    <script src="main.js?v=20261214-rose"></script>
     <script>
         // --- Карусель-баннер ---
         (function () {
@@ -429,7 +469,9 @@
             let idx = 0, timer;
 
             for (let i = 0; i < total; i++) {
-                const d = document.createElement('span');
+                const d = document.createElement('button');
+                d.type = 'button';
+                d.setAttribute('aria-label', track.children[i].querySelector('h2').textContent);
                 if (i === 0) d.classList.add('active');
                 d.onclick = () => { idx = i; render(); reset(); };
                 dotsBox.appendChild(d);
@@ -444,11 +486,20 @@
             }
             function render() {
                 track.style.transform = `translateX(-${idx * 100}%)`;
-                [...dotsBox.children].forEach((d, i) => d.classList.toggle('active', i === idx));
+                [...dotsBox.children].forEach((d, i) => {
+                    d.classList.toggle('active', i === idx);
+                    d.setAttribute('aria-current', String(i === idx));
+                    track.children[i].inert = i !== idx;
+                });
                 startProgress();
             }
             window.heroMove = (dir) => { idx = (idx + dir + total) % total; render(); reset(); };
-            function reset() { clearInterval(timer); timer = setInterval(() => window.heroMove(1), DURATION); }
+            function reset() {
+                clearInterval(timer);
+                timer = setInterval(() => {
+                    if (!track.contains(document.activeElement)) window.heroMove(1);
+                }, DURATION);
+            }
             render(); reset();
         })();
 

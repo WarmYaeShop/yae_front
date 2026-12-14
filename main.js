@@ -1112,26 +1112,6 @@ window.addEventListener('storage', event => {
     if (['setting_petals', 'setting_weather'].includes(event.key)) applySettings();
 });
 
-// --- АНИМАЦИЯ ЦЕНЫ (плавная прокрутка цифр) ---
-function animateNumber(el, to, suffix = ' ₽') {
-    if (!el) return;
-    const from = parseInt((el.dataset.val !== undefined ? el.dataset.val : el.innerText).replace(/\D/g, '')) || 0;
-    el.dataset.val = to;
-    if (from === to) { el.innerText = to + suffix; return; }
-    const start = performance.now();
-    const dur = 450;
-    function tick(now) {
-        if (String(el.dataset.val) !== String(to)) return; // началась новая анимация — выходим
-        const p = Math.min((now - start) / dur, 1);
-        const eased = 1 - Math.pow(1 - p, 3); // плавное замедление
-        const val = Math.round(from + (to - from) * eased);
-        el.innerText = val + suffix;
-        if (p < 1) requestAnimationFrame(tick);
-        else el.innerText = to + suffix;
-    }
-    requestAnimationFrame(tick);
-}
-
 // --- ПРОФИЛЬ И АВТОРИЗАЦИЯ ---
 function getCurrentUser() {
     return JSON.parse(localStorage.getItem('tg_user') || 'null') || JSON.parse(localStorage.getItem('email_user') || 'null');
@@ -1512,8 +1492,6 @@ function productLabelHTML(game, name) {
 }
 
 function productCardHTML(name, price, icon, nameDecorator, discounts) {
-    // Экранируем ' для JS-строки и " для HTML-атрибута (иначе товары с кавычками в названии не кладутся в корзину)
-    const safeName = name.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
     const dataName = encodeURIComponent(name);
     const disc = DISCOUNTS_DATA[name] || (discounts && discounts[name]) || 0;
     let badge = '', priceHtml = price + ' ₽';
@@ -1529,8 +1507,9 @@ function productCardHTML(name, price, icon, nameDecorator, discounts) {
         <div class="product-info-bottom">
             <div class="product-price">${priceHtml}</div>
             <div class="card-controls">
-                <button class="minus-btn" data-name="${dataName}" onclick="removeFromCart('${safeName}')">−</button>
-                <button class="buy-btn" data-name="${dataName}" onclick="addToCart(event, '${safeName}')">В корзину</button>
+                <button type="button" class="minus-btn" data-name="${dataName}" onclick="removeFromCart(decodeURIComponent(this.dataset.name))">−</button>
+                <span class="card-count"></span>
+                <button type="button" class="buy-btn" data-name="${dataName}" onclick="addToCart(event, decodeURIComponent(this.dataset.name))">В корзину</button>
             </div>
         </div></div>`;
 }
@@ -1589,7 +1568,7 @@ function renderGroupedProducts(gridId, serverPrices, method, game, getIconRaw, n
     window.__catCtx = { groups, cur, getIcon, nameDecorator, discounts, allNow, availNow, otherLabel };
 
     grid.classList.add('grouped');
-    const searchBox = `<label class="prod-search-wrap">${icon('search', 'prod-search-ic')}<input class="prod-search" id="prod-search" type="search" placeholder="Поиск товара…" autocomplete="off" oninput="searchProducts(this.value)"></label>`;
+    const searchBox = `<label class="prod-search-wrap">${icon('search', 'prod-search-ic')}<input class="prod-search" id="prod-search" type="search" aria-label="Поиск товара" placeholder="Поиск товара…" autocomplete="off" oninput="searchProducts(this.value)"></label>`;
     const chips = searchBox + `<button type="button" class="category-toggle" aria-expanded="false" aria-controls="catalog-categories" onclick="this.setAttribute('aria-expanded', this.getAttribute('aria-expanded') !== 'true')">Категория <strong>Все</strong></button><div class="cat-tabs" id="catalog-categories"><button class="cat-tab active" data-cat="__all" onclick="filterCategory(this)">Все <span class="cat-count">${allNow.length}</span></button>` +
         order.map(c => {
             const cnt = groups[c].filter(availNow).length;
@@ -1604,6 +1583,8 @@ function searchProducts(query) {
     const ctx = window.__catCtx;
     const grid = document.getElementById('prod-grid-main');
     if (!ctx || !grid) return;
+    clearTimeout(ctx.filterTimer);
+    grid.style.opacity = '1';
     const q = (query || '').trim().toLowerCase();
     if (!q) {
         // Пустой запрос — возвращаем активную категорию
@@ -1616,7 +1597,7 @@ function searchProducts(query) {
     grid.innerHTML = items.length
         ? items.map(n => productCardHTML(n, ctx.cur[n], ctx.getIcon(n), ctx.nameDecorator, ctx.discounts)).join('')
         : `<div class="cat-unavailable">😔 Ничего не нашлось по запросу «${_escHtml(q)}»</div>`;
-    if (typeof updateCartUI === 'function') updateCartUI();
+    if (typeof syncCatalogButtons === 'function') syncCatalogButtons();
 }
 function filterCategory(el) {
     const ctx = window.__catCtx;
@@ -1634,8 +1615,10 @@ function filterCategory(el) {
     }
     const grid = document.getElementById('prod-grid-main');
     if (!grid) return;
+    clearTimeout(ctx.filterTimer);
     grid.style.opacity = '0';
-    setTimeout(() => {
+    ctx.filterTimer = setTimeout(() => {
+        if (ctx !== window.__catCtx) return;
         const items = (cat === '__all') ? ctx.allNow : (ctx.groups[cat] || []).filter(ctx.availNow);
         if (items.length) {
             grid.innerHTML = items.map(n => productCardHTML(n, ctx.cur[n], ctx.getIcon(n), ctx.nameDecorator, ctx.discounts)).join('');
@@ -1643,7 +1626,7 @@ function filterCategory(el) {
             grid.innerHTML = `<div class="cat-unavailable">🔒 Эти товары доступны при пополнении <b>${ctx.otherLabel}</b>.<br>Переключите метод вверху страницы ☝️</div>`;
         }
         grid.style.opacity = '1';
-        if (typeof updateCartUI === 'function') updateCartUI();
+        if (typeof syncCatalogButtons === 'function') syncCatalogButtons();
     }, 150);
 }
 
@@ -1690,38 +1673,6 @@ function initCookieBanner() {
     if (localStorage.getItem('cookie_ok')) return;
     const b = document.getElementById('cookie-banner');
     if (b) setTimeout(() => b.classList.add('show'), 800);
-}
-
-// --- Плавающая кнопка корзины (только на страницах игр) ---
-function initFloatingCartBtn() {
-    const totalEl = document.getElementById('checkout-total-price');
-    if (!totalEl) return; // не страница игры — выходим
-
-    const btn = document.createElement('div');
-    btn.id = 'cart-float-btn';
-    btn.title = 'Перейти к корзине';
-    btn.innerHTML = '<span class="cfb-icon">' + icon('bag', 'ic-white') + '</span><span class="cfb-sum" id="cfb-sum-text">0 ₽</span>';
-    btn.addEventListener('click', () => {
-        const cart = document.querySelector('.cart-right');
-        if (!cart) return;
-        // Скроллим так, чтобы верх корзины оказался сразу под липкой шапкой
-        // (scrollIntoView на телефоне промахивался ниже корзины)
-        const head = document.querySelector('header');
-        const offset = (head ? head.offsetHeight : 0) + 12;
-        const y = cart.getBoundingClientRect().top + window.pageYOffset - offset;
-        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
-    });
-    document.body.appendChild(btn);
-
-    function updateBtn() {
-        const total = Number(totalEl.dataset.val) || 0;
-        btn.style.display = total > 0 ? 'flex' : 'none';
-        const sumEl = document.getElementById('cfb-sum-text');
-        if (sumEl) sumEl.innerText = _rub(total);
-    }
-
-    new MutationObserver(updateBtn).observe(totalEl, { childList: true, characterData: true, subtree: true });
-    updateBtn();
 }
 
 // Service Worker отключён (ломал сайт в Safari null-ответом). Снимаем любой
@@ -2012,7 +1963,6 @@ document.addEventListener('DOMContentLoaded', () => {
     initAnnounce();
     applySiteContent();
     applySettings();
-    initFloatingCartBtn();
 });
 // Пульс карточки товара розовым свечением при добавлении в корзину (премиум-микро)
 document.addEventListener('click', function (e) {

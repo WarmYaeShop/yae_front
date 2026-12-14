@@ -72,6 +72,11 @@ function createCheckoutField(method, field, servers) {
     return wrapper;
 }
 
+function prevStep() {
+    document.getElementById('step-details').classList.remove('active');
+    document.getElementById('step-cart').classList.add('active');
+}
+
 async function nextStep() {
     const method = currentMethod;
     const fields = document.querySelector('#form-' + method + ' [data-checkout-fields]');
@@ -100,6 +105,8 @@ async function nextStep() {
     document.getElementById('step-cart').classList.remove('active');
     document.getElementById('step-details').classList.add('active');
     refreshCheckoutButton();
+    showCartTop();
+    document.querySelector('#step-details .back-step-btn').focus({preventScroll:true});
 }
 
 let checkoutBusy = false;

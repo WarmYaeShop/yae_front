@@ -23,7 +23,7 @@
     <link rel="preload" href="/static/fonts/roboto-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="styles.css?v=20261212-epic2">
     <link rel="stylesheet" href="game-styles.css?v=20261203-items">
-    <script src="components.js?v=20261205-resume"></script>
+    <script src="components.js?v=20261214-art"></script>
     <style>
         /* --- СТИЛИ ДЛЯ КОРЗИНЫ И ТОВАРОВ --- */
         main { max-width: 1200px; margin: 0 auto; padding: 40px 20px; position: relative; z-index: 5; display: flex; align-items: flex-start; gap: 30px; }
@@ -108,7 +108,7 @@
     <main>
         <div class="content-left">
             <div class="game-header">
-                <img src="images/Genshin_Impact.webp" alt="Genshin Impact">
+                <img data-shop-src="images/Genshin_Impact.webp" alt="Genshin Impact">
                 <div>
                     <h1>Genshin Impact</h1>
                     <p class="game-intro-full" style="color: #d8c3e0; margin: 5px 0 0 0;">Пополнение по выгодным ценам с сохранением всех игровых бонусов: первое пополнение приходит <b style="color:#fff;">×2</b>, акции и подарки тоже работают — всё как в самой игре. Быстро и безопасно 🌸</p>
@@ -228,8 +228,8 @@
     </main>
 
     <script>renderFooter();</script>
-    <script src="main.js?v=20261212-switch"></script>
-    <script src="game-catalog.js?v=20261128b"></script>
+    <script src="main.js?v=20261214-art"></script>
+    <script src="game-catalog.js?v=20261214-art"></script>
     <script src="checkout-form.js?v=20261202-card2"></script>
 
     <script>
@@ -254,8 +254,8 @@
 
         function getIcon(name) {
             const n = name.toLowerCase();
-            const crystalImg = (src, alt, directory = 'images') => `<img src="${directory}/${src}" loading="lazy" onerror="this.onerror=null;this.src='images/crystal_980.webp'" style="width: 130px; height: 130px; object-fit: contain; filter: drop-shadow(0 0 15px rgba(255, 126, 179, 0.6)); margin-top: -10px;" alt="${alt}">`;
-            const imgIcon = (src, alt, directory = 'images') => `<img src="${directory}/${src}" loading="lazy" onerror="this.onerror=null;this.outerHTML='${alt}'" style="width: 130px; height: 130px; object-fit: contain; filter: drop-shadow(0 0 15px rgba(255, 126, 179, 0.6)); margin-top: -10px;" alt="">`;
+            const crystalImg = (src, alt, directory = 'images') => `<img data-shop-src="${directory}/${src}" loading="lazy" onerror="this.onerror=null;this.src='images/crystal_980.webp'" style="width: 130px; height: 130px; object-fit: contain; filter: drop-shadow(0 0 15px rgba(255, 126, 179, 0.6)); margin-top: -10px;" alt="${alt}">`;
+            const imgIcon = (src, alt, directory = 'images') => `<img data-shop-src="${directory}/${src}" loading="lazy" onerror="this.onerror=null;this.outerHTML='${alt}'" style="width: 130px; height: 130px; object-fit: contain; filter: drop-shadow(0 0 15px rgba(255, 126, 179, 0.6)); margin-top: -10px;" alt="">`;
             // Кристаллы — от большего к меньшему (иначе "1980" ловится в "980")
             if (n.includes('все паки кристаллов')) return crystalImg('genshin_crystals_all.webp', 'Все паки кристаллов', 'static/images');
             if (n.includes('6480 кристаллов') || n.includes('6480 сотворения')) return crystalImg('crystal_6480.webp', '6480');

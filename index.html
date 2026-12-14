@@ -146,7 +146,8 @@
         /* --- БАННЕР-КАРУСЕЛЬ --- */
         .hero-carousel { position: relative; max-width: 1000px; margin: 0 auto clamp(24px, 3vw, 42px); border-radius: 24px; overflow: hidden; box-shadow: 0 12px 45px rgba(0,0,0,0.45); border: 1px solid #3a2b4d; }
         .hero-track { display: flex; transition: transform 0.6s cubic-bezier(0.25, 0.8, 0.25, 1); }
-        .hero-slide { min-width: 100%; height: 320px; background-color: #1a1424; /* подложка, пока баннер грузится */ background-size: cover; background-position: right center; position: relative; display: flex; align-items: center; }
+        .hero-slide { min-width: 100%; height: 320px; overflow: hidden; isolation: isolate; position: relative; display: flex; align-items: center; }
+        .hero-art { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; object-position: right center; }
         .hero-slide::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(13,10,20,0.95) 0%, rgba(13,10,20,0.75) 40%, rgba(13,10,20,0.15) 100%); }
         .hero-content { position: relative; z-index: 2; padding: 0 55px; max-width: 55%; }
         .hero-content h2 { font: 500 clamp(30px, 3.6vw, 48px)/1.09 'Spectral', Georgia, serif; letter-spacing: -.035em; margin: 0 0 12px; color: #fff4f0; }
@@ -157,7 +158,7 @@
         .hero-arrow:hover { background: #ff7eb3; box-shadow: 0 0 15px rgba(255,126,179,0.5); }
         .hero-arrow.left { right: 58px; }
         .hero-arrow.right { right: 14px; }
-        .hero-dots { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 4; display: flex; gap: 8px; }
+        .hero-dots { position: absolute; bottom: 20px; left: min(50%, 100% - 155px); transform: translateX(-50%); z-index: 4; display: flex; gap: 8px; }
         .hero-dots span { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.4); cursor: pointer; transition: 0.3s; }
         .hero-dots span.active { background: #ff7eb3; width: 26px; border-radius: 5px; }
         .hero-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255,255,255,0.12); z-index: 4; }
@@ -167,6 +168,52 @@
             .hero-content { max-width: 85%; padding: 0 25px; }
             .hero-content h2 { font-size: clamp(27px, 7vw, 34px); }
             .hero-content p { font-size: 14px; margin-bottom: 16px; }
+        }
+        /* Кадр из «Рассвета». Оставляем кинополосы за краями слайда. */
+        .hero-genshin .hero-art { object-position: 59% top; }
+        .hero-genshin .hero-art[src$="genshin-dawnbreak-v1.jpg"] {
+            inset: 50% auto auto 70%; width: auto; height: 135%; transform: translate(-50%, -50%);
+        }
+        .hero-genshin::after {
+            background:
+                radial-gradient(ellipse at 23% 48%, #34669a55, transparent 40%),
+                linear-gradient(90deg, #0d1026 10%, #101a35 32%, #142954ab 48%, transparent 64%),
+                linear-gradient(0deg, #070e2f80, transparent 30%);
+        }
+        .hero-genshin .hero-content { width: 47%; padding: 0 0 8px; text-align: center; }
+        .hero-genshin h2 {
+            font-size: clamp(36px, 5vw, 56px); color: #f3fbff; margin-bottom: 8px;
+            text-shadow: 0 2px 6px #101830, 0 0 22px #81ceff73;
+        }
+        .hero-genshin p { margin: 0 auto 24px; color: #dfedff; text-wrap: balance; text-shadow: 0 1px 5px #0e1433; }
+        .hero-genshin .hero-btn {
+            color: #11254d; padding-inline: 28px;
+            background: linear-gradient(115deg, #effcff, #b2dcff);
+            box-shadow: inset 0 0 0 1px #fff9, 0 3px 20px #80c4ff35;
+        }
+        .hero-genshin .hero-btn:hover { background: #e6f8ff; }
+        .ice-crest {
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            width: 56%; margin: 0 auto 9px; color: #c3ecff;
+        }
+        .ice-crest::before, .ice-crest::after {
+            content: ''; flex: 1; height: 1px;
+            background: linear-gradient(90deg, transparent, currentColor);
+        }
+        .ice-crest::after { transform: scaleX(-1); }
+        .ice-crest svg { width: 58px; filter: drop-shadow(0 0 6px #71cfff); }
+        @media (max-width: 700px) {
+            .hero-genshin .hero-art[src$="genshin-dawnbreak-v1.jpg"] { left: 75%; }
+            .hero-genshin::after {
+                background: linear-gradient(90deg, #0d1127 11%, #0f2445e8 34%, #16274e85 54%, transparent 70%),
+                            linear-gradient(0deg, #0b12348c, transparent 32%);
+            }
+            .hero-genshin .hero-content { width: 58%; padding: 0 0 21px 2%; }
+            .hero-genshin h2 { font-size: clamp(22px, 6.65vw, 36px); margin-bottom: 6px; }
+            .hero-genshin p { max-width: 175px; font-size: 13px; line-height: 1.4; margin-bottom: 14px; }
+            .hero-genshin .hero-btn { padding: 11px 20px; font-size: 14px; }
+            .ice-crest { margin-bottom: 7px; gap: 6px; }
+            .ice-crest svg { width: 41px; }
         }
         /* Мобилка: игры по 2 в ряд */
         @media (max-width: 600px) {
@@ -180,7 +227,7 @@
             .game-name { font-size: 14px; }
         }
     </style>
-    <script src="components.js?v=20261205-resume"></script>
+    <script src="components.js?v=20261214-art"></script>
 </head>
 <body>
 
@@ -189,35 +236,50 @@
     <main>
         <div class="hero-carousel" id="heroCarousel">
             <div class="hero-track" id="heroTrack">
-                <div class="hero-slide" style="background-color:#3a1d5c; background-image:url('images/banner_main.webp');">
+                <div class="hero-slide" style="background-color:#3a1d5c;">
+                    <img class="hero-art" alt="" data-shop-src="images/banner_main.webp" fetchpriority="high">
                     <div class="hero-content">
                         <h2>Donate by Yae Miko</h2>
                         <p>Игровая валюта, подписки и боевые пропуски для ваших любимых игр.</p>
                         <button class="hero-btn" onclick="document.querySelector('.game-grid').scrollIntoView({behavior:'smooth', block:'center'})">Выбрать игру →</button>
                     </div>
                 </div>
-                <div class="hero-slide" style="background-color:#1d3a5c; background-image:url('images/banner_genshin.webp'); background-position:right top;">
+                <div class="hero-slide hero-genshin" style="background-color:#1d3a5c;">
+                    <img class="hero-art" alt="" data-shop-src="images/banner_genshin.webp"
+                         data-poster="static/images/genshin-dawnbreak-v1.jpg" data-replaces="/api/image/banner_genshin.webp?v=1795822326">
                     <div class="hero-content">
+                        <div class="ice-crest" aria-hidden="true">
+                            <svg viewBox="-30 -18 60 36" fill="currentColor">
+                                <path id="ice-ray" d="M0 0V-16M-4-12 0-8 4-12M-3.5-6 0-4 3.5-6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.25"/>
+                                <use href="#ice-ray" transform="rotate(60)"/><use href="#ice-ray" transform="rotate(120)"/>
+                                <use href="#ice-ray" transform="rotate(180)"/><use href="#ice-ray" transform="rotate(240)"/>
+                                <use href="#ice-ray" transform="rotate(300)"/>
+                                <path d="M-25-4-23 0-25 4-27 0ZM25-4 27 0 25 4 23 0ZM0-5 4 0 0 5-4 0Z"/>
+                            </svg>
+                        </div>
                         <h2>Genshin Impact</h2>
-                        <p>Кристаллы, Луна и Боевой пропуск по лучшим ценам</p>
+                        <p>Кристаллы, Луна и Боевой пропуск</p>
                         <button class="hero-btn" onclick="goToPage('/genshin')">Перейти →</button>
                     </div>
                 </div>
-                <div class="hero-slide" style="background-color:#1d5c4a; background-image:url('images/banner_hsr.webp');">
+                <div class="hero-slide" style="background-color:#1d5c4a;">
+                    <img class="hero-art" alt="" data-shop-src="images/banner_hsr.webp">
                     <div class="hero-content">
                         <h2>Honkai: Star Rail</h2>
                         <p>Звёздный нефрит и пропуски снабжения — быстро и безопасно</p>
                         <button class="hero-btn" onclick="goToPage('/hsr')">Перейти →</button>
                     </div>
                 </div>
-                <div class="hero-slide" style="background-color:#2a3d1d; background-image:url('images/banner_wuwa.webp');">
+                <div class="hero-slide" style="background-color:#2a3d1d;">
+                    <img class="hero-art" alt="" data-shop-src="images/banner_wuwa.webp">
                     <div class="hero-content">
                         <h2>Wuthering Waves</h2>
                         <p>Луниты и бандлы — пополнение по выгодным ценам</p>
                         <button class="hero-btn" onclick="goToPage('/wuwa')">Перейти →</button>
                     </div>
                 </div>
-                <div class="hero-slide" style="background-color:#5c1d3a; background-image:url('images/banner_zzz.webp');">
+                <div class="hero-slide" style="background-color:#5c1d3a;">
+                    <img class="hero-art" alt="" data-shop-src="images/banner_zzz.webp">
                     <div class="hero-content">
                         <h2>Zenless Zone Zero</h2>
                         <p>Монохромы, Интернот-подписка и боевой пропуск</p>
@@ -242,7 +304,7 @@
             <a class="game-card" href="/genshin">
                 <div class="game-card-face">
                     <div class="game-icon-container">
-                        <img src="images/Genshin_Impact.webp" alt="">
+                        <img data-shop-src="images/Genshin_Impact.webp" alt="">
                     </div>
                     <div class="game-name">Genshin Impact</div>
                 </div>
@@ -250,7 +312,7 @@
             <a class="game-card" href="/hsr">
                 <div class="game-card-face">
                     <div class="game-icon-container">
-                        <img src="images/hsr.webp" alt="">
+                        <img data-shop-src="images/hsr.webp" alt="">
                     </div>
                     <div class="game-name">Honkai: Star Rail</div>
                 </div>
@@ -258,7 +320,7 @@
             <a class="game-card" href="/wuwa">
                 <div class="game-card-face">
                     <div class="game-icon-container">
-                        <img src="images/wuwa.webp" alt="">
+                        <img data-shop-src="images/wuwa.webp" alt="">
                     </div>
                     <div class="game-name">Wuthering Waves</div>
                 </div>
@@ -266,7 +328,7 @@
             <a class="game-card" href="/zzz">
                 <div class="game-card-face">
                     <div class="game-icon-container">
-                        <img src="images/zzz.png" alt="">
+                        <img data-shop-src="images/zzz.png" alt="">
                     </div>
                     <div class="game-name">Zenless Zone Zero</div>
                 </div>
@@ -324,7 +386,7 @@
 
     <script>renderFooter();</script>
 
-    <script src="main.js?v=20261212-switch"></script>
+    <script src="main.js?v=20261214-art"></script>
     <script>
         // --- Карусель-баннер ---
         (function () {

@@ -1465,17 +1465,16 @@ function productCardHTML(name, price, icon, nameDecorator, discounts) {
         </div></div>`;
 }
 // Картинка товара: сначала назначенная в боте, иначе — правила страницы игры.
-// components.js подменит images/<файл> на ссылку из БД (/api/images).
+// data-fb содержит разметку обычной иконки на случай сбоя загрузки назначенной.
 function productIcon(game, fallbackGetIcon) {
     const files = PRODUCT_IMAGES[game] || {};
     return function (name) {
         const f = files[name];
-        if (!f) return fallbackGetIcon(name);
+        if (!f || !/^[a-zA-Z0-9_.-]+$/.test(f)) return fallbackGetIcon(name);
         const alt = String(fallbackGetIcon(name)).replace(/"/g, '&quot;');
         // Размеры и свечение — ровно как у стандартных иконок товаров на страницах игр,
         // иначе назначенная в боте картинка выглядит крупнее и без подсветки
-        return '<img src="images/' + f + '" loading="lazy" alt="" ' +
-            'onerror="this.onerror=null;this.outerHTML=this.dataset.fb" ' +
+        return '<img data-shop-src="images/' + f + '" loading="lazy" alt="" ' +
             'data-fb="' + alt + '" style="width: 130px; height: 130px; object-fit: contain; ' +
             'filter: drop-shadow(0 0 15px rgba(255, 126, 179, 0.6)); margin-top: -10px;">';
     };

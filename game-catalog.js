@@ -83,9 +83,9 @@ function renderCurrentCatalog() {
     }
 }
 
-async function catalogJSON(path) {
+async function catalogJSON(path, timeoutMs = 8000) {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 8000);
+    const timeout = setTimeout(() => controller.abort(), timeoutMs);
     try {
         const response = await fetch('/api/' + path, {signal: controller.signal});
         if (!response.ok) {
@@ -123,7 +123,7 @@ function loadCatalogDetails() {
     }).catch(console.warn);
     // productIcon() retains this object's reference in the current search/filter.
     const files = PRODUCT_IMAGES[GAME_NAME] = {};
-    catalogJSON('product_images').then(images => {
+    window.shopProductImagesReady = catalogJSON('product_images', 3000).then(images => {
         Object.assign(files, images[GAME_NAME]);
         // The shop removed the leading emoji from this product after its art was assigned.
         if (GAME_NAME === 'Genshin Impact' && files['💠 Все паки кристаллов']) {

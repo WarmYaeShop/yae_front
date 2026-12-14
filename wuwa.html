@@ -23,7 +23,7 @@
     <link rel="preload" href="/static/fonts/roboto-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="styles.css?v=20261212-epic2">
     <link rel="stylesheet" href="game-styles.css?v=20261203-items">
-    <script src="components.js?v=20261205-resume"></script>
+    <script src="components.js?v=20261214-art"></script>
     <style>
         /* --- СТИЛИ ДЛЯ КОРЗИНЫ И ТОВАРОВ --- */
         main { max-width: 1200px; margin: 0 auto; padding: 40px 20px; position: relative; z-index: 5; display: flex; align-items: flex-start; gap: 30px; }
@@ -111,7 +111,7 @@
     <main>
         <div class="content-left">
             <div class="game-header">
-                <img src="images/wuwa.webp" alt="Wuthering Waves">
+                <img data-shop-src="images/wuwa.webp" alt="Wuthering Waves">
                 <div>
                     <h1>Wuthering Waves</h1>
                     <p class="game-intro-full" style="color: #d8c3e0; margin: 5px 0 0 0;">Пополнение Wuthering Waves по выгодным ценам с сохранением всех игровых бонусов: первое пополнение приходит <b style="color:#fff;">×2</b>, акции и подарки тоже работают — всё как в самой игре. Быстро и безопасно 🌸</p>
@@ -218,8 +218,8 @@
     </main>
 
     <script>renderFooter();</script>
-    <script src="main.js?v=20261212-switch"></script>
-    <script src="game-catalog.js?v=20261128b"></script>
+    <script src="main.js?v=20261214-art"></script>
+    <script src="game-catalog.js?v=20261214-art"></script>
     <script src="checkout-form.js?v=20261202-card2"></script>
 
     <script>
@@ -244,7 +244,7 @@
 
         function getIcon(name) {
             const n = name.toLowerCase();
-            const imgIcon = (src, emoji) => `<img src="images/${src}" loading="lazy" onerror="this.outerHTML='${emoji}'" style="width: 130px; height: 130px; object-fit: contain; filter: drop-shadow(0 0 15px rgba(255, 126, 179, 0.6)); margin-top: -10px;" alt="">`;
+            const imgIcon = (src, emoji) => `<img data-shop-src="images/${src}" loading="lazy" onerror="this.outerHTML='${emoji}'" style="width: 130px; height: 130px; object-fit: contain; filter: drop-shadow(0 0 15px rgba(255, 126, 179, 0.6)); margin-top: -10px;" alt="">`;
             if (n.includes('all packs lunites')) return imgIcon('wuwa_all.webp', '🌙');
             if (n.includes('6480 lunites')) return imgIcon('wuwa_6480.webp', '🌙');
             if (n.includes('3280 lunites')) return imgIcon('wuwa_3280.webp', '🌙');

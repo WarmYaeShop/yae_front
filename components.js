@@ -1,91 +1,107 @@
-// === Картинки из БД ===
-// Картинки, заменённые админом через бота, хранятся в БД и отдаются бэкендом
-// (/api/image/<файл>). Сервер отдаёт карту {файл: ссылка?v=версия} по
-// /api/images; здесь подменяем локальные images/<файл> на эту ссылку — и у уже
-// вставленных <img>, и у создаваемых динамически (карточки товаров). Версия в
-// ссылке меняется при перезаливке, поэтому обновлённая картинка видна сразу.
+// Путь в data-shop-src не загружается браузером до выбора актуальной версии.
+// Один результат на страницу, включая карточки, добавленные при смене категории.
 (function () {
-    window.__imgMap = {};
-    function fnameFromSrc(src) {
-        var m = src && src.match(/images\/([^"'?)\s]+\.(?:webp|png|jpg|jpeg))/i);
-        return m ? m[1] : null;
-    }
-    function swap(img) {
-        if (!img || img.tagName !== 'IMG' || img.dataset.cdnDone) return;
-        var localSrc = img.getAttribute('src') || '';
-        var name = fnameFromSrc(localSrc);
-        if (name && window.__imgMap[name]) {
-            img.dataset.cdnDone = '1';
-            var target = window.__imgMap[name];
-            // /api/images отдаёт относительный images/<файл> — reverse-proxy сам
-            // проксирует его на CDN. Если путь совпадает с текущим — не трогаем.
-            if (target === localSrc) return;
-            img.src = target;
+    async function loadMap() {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 3000);
+        try {
+            for (let attempt = 0; attempt < 3; attempt++) {
+                try {
+                    const response = await fetch('/api/images', { signal: controller.signal });
+                    if (!response.ok) throw new Error(response.status);
+                    const { images } = await response.json();
+                    if (!images || typeof images !== 'object') throw new Error('Empty image map');
+                    // Исключения только для конкретных старых загрузок. Следующая замена в боте имеет приоритет.
+                    if (images['p_c4e8349e8b.webp'] === '/api/image/p_c4e8349e8b.webp?v=1790089365') {
+                        images['p_c4e8349e8b.webp'] = '/static/images/genshin_granules_all.webp';
+                    }
+                    if (images['hsr_all.webp'] === '/api/image/hsr_all.webp?v=1789317213') {
+                        delete images['hsr_all.webp'];
+                    }
+                    return images;
+                } catch {
+                    if (controller.signal.aborted || attempt === 2) break;
+                    await new Promise(resolve => setTimeout(resolve, 250 * (attempt + 1)));
+                }
+            }
+            return {};
+        } finally {
+            clearTimeout(timer);
         }
     }
-    // Часть картинок вставлена не тегом <img>, а фоном: баннеры карусели на
-    // главной (style="background-image:url('images/banner_main.webp')") и ветка
-    // сакуры (фон из styles.css). Их тоже подменяем, иначе залитое через бота
-    // на сайте не появится.
-    function swapBg(el) {
-        var name = el.style && fnameFromSrc(el.style.backgroundImage || '');
-        if (!name) return;
-        var target = window.__imgMap[name];
-        if (target && el.dataset.bgDone !== target) {
-            el.dataset.bgDone = target;
-            el.style.backgroundImage = "url('" + target + "')";
+
+    const ready = loadMap();
+    async function load(img) {
+        const images = await ready;
+        // Назначение товара приходит отдельно. Оно может заменить всю иконку.
+        if (img.closest('.product-icon')) await window.shopProductImagesReady;
+        if (!img.isConnected) return;
+
+        const local = img.dataset.shopSrc;
+        const remote = images[local.split('/').pop()];
+        const sources = [];
+        if (img.dataset.poster && (!remote || remote === img.dataset.replaces)) sources.push(img.dataset.poster);
+        if (remote) sources.push(remote);
+        // Для назначенных в боте p_*.webp локальной копии нет. Берём обычную иконку товара.
+        if (!img.dataset.fb && remote !== local) sources.push(local);
+
+        const fallback = img.onerror;
+        let timer;
+        function next() {
+            clearTimeout(timer);
+            if (!img.isConnected) return;
+            const url = sources.shift();
+            if (!url) {
+                img.onerror = null;
+                if (img.dataset.fb) img.outerHTML = img.dataset.fb;
+                else if (fallback) fallback.call(img);
+                else img.style.visibility = 'hidden';
+                return;
+            }
+            img.onerror = next;
+            img.onload = () => {
+                clearTimeout(timer);
+                img.onload = img.onerror = null;
+            };
+            img.src = url;
+            if (sources.length || img.dataset.fb) timer = setTimeout(next, 8000);
         }
+        next();
     }
-    function sweep(root) {
-        if (!root || !root.querySelectorAll) return;
-        if (root.tagName === 'IMG') swap(root);
-        root.querySelectorAll('img').forEach(swap);
-        swapBg(root);
-        root.querySelectorAll('[style*="images/"]').forEach(swapBg);
-        applyDecor();
-    }
-    // Ветка сакуры — фон из styles.css (в разметке ссылки на файл нет)
-    function applyDecor() {
-        var url = window.__imgMap['sakura_tree.webp'];
-        var tree = document.getElementById('sakura-tree');
-        if (url && tree && tree.dataset.bgDone !== url) {
-            tree.dataset.bgDone = url;
-            tree.style.backgroundImage = "url('" + url + "')";
+
+    // Отсчёт таймаута начинается только вблизи экрана.
+    const lazy = 'IntersectionObserver' in window && new IntersectionObserver(entries => {
+        for (const { target, isIntersecting } of entries) {
+            if (!isIntersecting) continue;
+            lazy.unobserve(target);
+            target.loading = 'eager';
+            load(target);
         }
-    }
-    // Наблюдаем за появлением новых <img> (карточки товаров рисуются после fetch)
-    var mo = new MutationObserver(function (muts) {
-        for (var i = 0; i < muts.length; i++) {
-            var nodes = muts[i].addedNodes;
-            for (var j = 0; j < nodes.length; j++) {
-                if (nodes[j].nodeType === 1) sweep(nodes[j]);
+    }, { rootMargin: '480px 0px' });
+    const selector = 'img[data-shop-src]';
+    const seen = new WeakSet();
+    function visit(node, removed) {
+        if (node.nodeType !== 1) return;
+        function register(img) {
+            if (removed) {
+                if (lazy && !img.src) lazy.unobserve(img);
+                if (!img.src) seen.delete(img);
+            } else if (!seen.has(img)) {
+                seen.add(img);
+                if (lazy && img.loading === 'lazy') lazy.observe(img);
+                else load(img);
             }
         }
-    });
-    try { mo.observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
-    // Загружаем карту картинок с повтором: разовый сбой (напр. холодный старт
-    // бэкенда) не должен оставить картинки неподменёнными
-    function loadImgMap(attempt) {
-        fetch('/api/images').then(function (r) {
-            if (!r.ok) throw new Error(r.status);
-            return r.json();
-        }).then(function (d) {
-            window.__imgMap = (d && d.images) || {};
-            // Only this upload had a white background. Future uploads keep their own URLs.
-            if (window.__imgMap['p_c4e8349e8b.webp'] === '/api/image/p_c4e8349e8b.webp?v=1790089365') {
-                window.__imgMap['p_c4e8349e8b.webp'] = '/static/images/genshin_granules_all.webp';
-            }
-            // This HSR upload contains a baked-in checkerboard. Later uploads still take precedence.
-            if (window.__imgMap['hsr_all.webp'] === '/api/image/hsr_all.webp?v=1789317213') {
-                delete window.__imgMap['hsr_all.webp'];
-            }
-            sweep(document);
-        }).catch(function () {
-            if (attempt < 3) setTimeout(function () { loadImgMap(attempt + 1); }, 1500);
-        });
+        if (node.matches(selector)) register(node);
+        node.querySelectorAll(selector).forEach(register);
     }
-    loadImgMap(1);
-    document.addEventListener('DOMContentLoaded', function () { sweep(document); });
+    new MutationObserver(records => {
+        for (const record of records) {
+            record.removedNodes.forEach(node => visit(node, true));
+            record.addedNodes.forEach(node => visit(node, false));
+        }
+    }).observe(document.documentElement, { childList: true, subtree: true });
+    visit(document.documentElement, false);
 })();
 
 // Слой «зерна» поверх фона (премиум-полировка) — вставляем один раз на всех
@@ -301,7 +317,7 @@ function renderHeader(isGamePage = false) {
         <div class="preloader-logo">Donate by Yae Miko</div>
         <div class="preloader-bar"></div>
     </div>
-    <div id="sakura-tree"></div>
+    <img id="sakura-tree" data-shop-src="static/sakura_tree.webp" alt="" style="background-image:none; object-fit:contain; object-position:left top;">
     <div id="sakura-container"></div>
 
     <div class="modal-overlay" id="safety-modal" onclick="closeModal('safety-modal', event)">

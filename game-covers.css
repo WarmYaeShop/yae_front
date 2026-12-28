@@ -1,32 +1,102 @@
-/* New releases use the same portraits on the shelf and in the catalogue. */
-.game-grid { scroll-margin-top: calc(var(--header-h, 72px) + 18px); max-width:1100px; margin-inline:auto; }
+/* Главная. У карточек неизменный порядок, поиск охватывает и свёрнутую часть. */
+.game-grid { scroll-margin-top:calc(var(--header-h,72px) + 18px); max-width:1000px; margin-inline:auto; display:block; --game-gap:18px; --game-cols:4; }
+.game-grid [hidden] { display:none !important; }
+.game-grid.is-expanded { --game-cols:5; }
+#game-list { display:flex; flex-wrap:wrap; justify-content:center; gap:var(--game-gap); }
+.game-status { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+#game-list > a { box-sizing:border-box; width:calc((100% + var(--game-gap)) / var(--game-cols) - var(--game-gap)); }
 .game-grid .game-name { text-wrap:balance; }
-.game-grid .game-card { width:calc((100% - 80px) / 5); }
-.game-grid { gap:20px; }
 .game-grid .game-card-face { padding:12px; }
 .game-grid .game-icon-container { box-sizing:border-box; }
-.game-grid .game-icon-container img { object-position:var(--portrait,50% 50%); transform:var(--portrait-zoom,none); }
-.game-silver-palace { --portrait: 43% 30%; --portrait-zoom:scale(1.98) translateY(11%); }
-.game-petit-planet { --portrait: 51% 38%; --portrait-zoom:scale(1.4) translateY(11%); }
-.game-endfield { --portrait: 35% center; --portrait-zoom:scale(1.68) translateY(15%); }
-.game-brawl-stars { --portrait: 18% 0; --portrait-zoom:scale(1.58) translateY(11%); }
-.game-love-and-deepspace { --portrait: 64% center; }
+.game-grid .game-silver-palace img { object-position:43% 30%; transform:scale(1.98) translateY(11%); }
+.game-grid .game-petit-planet img { transform:scale(1.24); transform-origin:50% 11%; }
+.game-grid .game-endfield img { transform:scale(1.09); }
+.game-grid .game-brawl-stars img { transform:scale(1.06); }
+.game-grid .game-brawl-stars .game-icon-container { background:linear-gradient(125deg,#fad0e5,#b09fe9); }
+.game-grid .game-love-and-deepspace img { transform:scale(1.05); }
 .game-new { position:absolute; bottom:9px; left:9px; padding:5px 10px; font-size:12px; font-weight:700; line-height:1.15; border-radius:20px; color:#341425; background:#ffd5e4; box-shadow:0 2px 9px #08071850; }
 .game-petit-planet .game-new { background:#bcffe5; color:#0a372a; }
-.game-brawl-stars .game-icon-container { background:radial-gradient(ellipse at 70% 40%,#43c5ff,#267be6 56%,#173081); }
-@media (min-width:701px) and (max-width:999px) {
-    .game-grid { max-width:790px; }
-    .game-grid .game-card { width:calc((100% - 40px) / 3); }
+
+/* Обложки каталогов используют другие пропорции, чем портреты на главной. */
+body.game-silver-palace { --portrait:43% 30%; }
+body.game-petit-planet { --portrait:51% 38%; }
+body.game-endfield { --portrait:35% center; }
+body.game-brawl-stars { --portrait:18% 0; }
+body.game-love-and-deepspace { --portrait:64% center; }
+
+.game-finder {
+    position:relative; isolation:isolate; display:flex; gap:6px; align-items:center;
+    padding:7px; margin:0 0 20px; border-radius:20px; border:1px solid transparent;
+    background:radial-gradient(ellipse 32% 150% at 81% 100%,#ad537341,transparent) padding-box,
+        linear-gradient(105deg,#302137,#1b1529 55%,#332036) padding-box,
+        linear-gradient(105deg,#ae687f,#513952 36%,#79516e 76%,#e0a6bc) border-box;
+    box-shadow:inset 0 1px #ffffff0a,0 6px 24px #10071f30;
 }
-@media (max-width:700px) {
-    .game-grid { gap:12px; }
-    .game-grid .game-card { width:calc(50% - 6px); }
+.game-finder:focus-within { border-color:#ffa0c2; box-shadow:0 0 0 3px #efa2c317,0 6px 24px #10071f38; }
+.game-query { display:flex; align-items:center; gap:13px; flex:1; min-width:0; padding-left:13px; cursor:text; }
+.game-query svg { width:24px; flex:none; color:#ffb5ce; }
+#game-search { box-sizing:border-box; display:block; width:100%; min-width:0; height:46px; background:transparent; padding:0; border:0; outline:0; appearance:none; font:500 17px/1.3 'Roboto',sans-serif; caret-color:#ffb3cb; }
+#game-search::placeholder { color:#e4ccdf; -webkit-text-fill-color:#e4ccdf; opacity:1; }
+#game-search::-webkit-search-cancel-button { -webkit-appearance:none; }
+.finder-sprig { position:absolute; pointer-events:none; top:0; height:100%; right:142px; width:167px; opacity:.85; z-index:-1; }
+.is-searching .finder-sprig { display:none; }
+#games-toggle, #game-search-clear { display:flex; align-items:center; justify-content:center; gap:8px; border:0; border-radius:14px; cursor:pointer; padding:0; height:46px; flex:none; }
+#games-toggle { min-width:146px; background:linear-gradient(110deg,#ffdae5,#faaaca); color:#38172c; box-shadow:0 2px 12px #da669628; font:700 15px/1 'Roboto',sans-serif; }
+#games-toggle svg { width:16px; }
+#games-toggle b { padding:4px 7px; border-radius:10px; background:#5a173623; font-size:13px; font-variant-numeric:tabular-nums; }
+#games-toggle[aria-expanded=true] svg { transform:rotate(180deg); }
+#games-toggle[aria-expanded=true] b { display:none; }
+#game-search-clear { width:46px; background:#ffffff0b; color:#ffe3ed; }
+#game-search-clear svg { width:20px; }
+.game-grid :is(button,a):focus-visible { outline:2px solid #fff1f6; outline-offset:3px; }
+
+.game-suggest, #game-search-empty {
+    display:flex; align-items:center; justify-content:center; flex-direction:column; text-align:center;
+    border-radius:20px; border:1px dashed #aa6e91; text-decoration:none; color:#ffe1ed;
+    background:radial-gradient(ellipse at 50% 30%,#78335542,transparent 72%),#21172b;
+}
+.game-suggest { gap:8px; padding:14px 8px; }
+.game-suggest strong { font-size:16px; text-wrap:balance; }
+.game-suggest span { font-size:13px; line-height:1.3; color:#ffafce; text-wrap:balance; }
+.game-letter { width:48%; max-width:100px; height:auto; filter:drop-shadow(0 5px 10px #ed649437); }
+#game-search-empty { padding:24px 12px; }
+#game-search-empty strong { font-size:22px; margin-top:10px; }
+#game-search-empty p { font-size:15px; color:#d5c1dc; margin:6px 0 18px; text-wrap:balance; }
+#game-search-empty a { padding:13px 18px; border-radius:13px; background:#ffcee1; color:#3e1a31; text-decoration:none; font-size:15px; font-weight:700; }
+@media (hover:hover) {
+    #games-toggle:hover, #game-search-empty a:hover { filter:brightness(1.08); }
+    #game-search-clear:hover { background:#ffffff18; }
+    .game-suggest:hover { border-color:#ffc1d9; background-color:#322036; }
+}
+@media (prefers-reduced-motion:no-preference) {
+    .game-finder, #games-toggle svg, .game-suggest { transition:border-color .2s,box-shadow .2s,background-color .2s,transform .2s; }
+    .game-grid.is-expanded .game-card:nth-child(n+5) .game-icon-container, .game-grid.is-expanded .game-suggest { animation:show-more-games .25s ease-out; }
+    @keyframes show-more-games { from { opacity:.15; transform:translateY(6px); } }
+}
+@media (max-width:950px) {
+    .game-grid { --game-gap:13px; }
     .game-grid .game-card-face { padding:9px; }
-    .game-grid .game-card:last-child:nth-child(odd) { width:100%; }
-    .game-grid .game-card:last-child:nth-child(odd) .game-icon-container { aspect-ratio:2.65; }
-    .game-grid .game-card:last-child:nth-child(odd) img { object-position:center 36%; }
+    .game-grid .game-name,.game-suggest strong { font-size:14px; }
+    .game-suggest span { font-size:12px; }
+}
+@media (max-width:800px) {
+    .game-grid, .game-grid.is-expanded { --game-cols:2; max-width:558px; --game-gap:12px; }
+    .game-finder { padding:5px; border-radius:17px; margin-bottom:15px; gap:2px; }
+    .game-query { padding-left:8px; gap:9px; }
+    .game-query svg { width:21px; }
+    #game-search { font-size:16px; height:44px; }
+    #games-toggle { font-size:14px; height:44px; min-width:118px; gap:5px; border-radius:12px; }
+    #games-toggle b { font-size:12px; padding:4px 6px; }
+    #game-search-clear { height:44px; width:44px; }
+    .finder-sprig { right:112px; width:90px; opacity:.7; }
     .game-grid .game-name { font-size:clamp(12px,3.55vw,16px); }
     .game-new { bottom:7px; left:7px; font-size:11px; }
+}
+@media (max-width:374px) {
+    .finder-sprig { display:none; }
+    #games-toggle { min-width:106px; gap:4px; font-size:13px; }
+    .game-query { padding-left:6px; gap:6px; }
+    #game-search-empty a { font-size:14px; padding-inline:12px; }
 }
 
 /* A quiet area on the left keeps type clear of the character art. */

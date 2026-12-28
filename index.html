@@ -275,7 +275,7 @@
             .game-name { font-size: 14px; }
         }
     </style>
-    <link rel="stylesheet" href="/game-covers.css?v=20261228-games">
+    <link rel="stylesheet" href="/game-covers.css?v=20261228-search">
     <script src="components.js?v=20261214-snow"></script>
 </head>
 <body>
@@ -349,8 +349,44 @@
             <div class="badge"><svg class="ic" aria-hidden="true"><use href="#ic-rocket"></use></svg>Быстрая доставка</div>
         </div>
 
-        <div class="game-grid">
-            <a class="game-card" href="/genshin">
+        <section class="game-grid" aria-label="Каталог игр">
+            <div class="game-finder" role="search" aria-label="Поиск по играм" hidden>
+                <label class="game-query" for="game-search">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5" stroke-linecap="round"/>
+                    </svg>
+                    <input type="search" id="game-search" placeholder="Найти игру" maxlength="80" aria-label="Найти игру" aria-controls="game-list" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+                </label>
+                <svg class="finder-sprig" viewBox="0 0 180 66" fill="none" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="flower-pink" x1="0" x2="0" y1="0" y2="1">
+                            <stop stop-color="#ffe4ea"/><stop offset="1" stop-color="#d56392"/>
+                        </linearGradient>
+                        <path id="finder-petal" fill="url(#flower-pink)" d="M0 0C-8-4-7-14-2-14L0-11 2-14C7-14 8-4 0 0"/>
+                        <g id="finder-flower">
+                            <use href="#finder-petal"/><use href="#finder-petal" transform="rotate(72)"/><use href="#finder-petal" transform="rotate(144)"/>
+                            <use href="#finder-petal" transform="rotate(216)"/><use href="#finder-petal" transform="rotate(288)"/>
+                            <circle r="2" fill="#ffdbc0"/><path stroke="#ffe0bd" stroke-width="1.6" stroke-dasharray="1 3" d="M0-4a4 4 0 1 1-.01 0"/>
+                        </g>
+                    </defs>
+                    <path d="M180 63Q141 32 111 33T56 17M112 33Q134 28 142 6M90 31Q70 29 57 42" stroke="#bc6a91" stroke-width="1.7" stroke-linecap="round"/>
+                    <use href="#finder-flower" transform="translate(145 37) rotate(30) scale(1.46)"/>
+                    <use href="#finder-flower" transform="translate(111 33) rotate(-12) scale(.93)"/>
+                    <use href="#finder-flower" transform="translate(137 13) rotate(9) scale(.64)"/>
+                    <use href="#finder-flower" transform="translate(70 24) rotate(-20) scale(.59)"/>
+                    <path fill="#fcb7cf" d="M35 42Q22 38 18 48Q28 52 35 42M99 48Q87 49 90 60Q99 57 99 48M34 10Q38 18 45 14Q46 8 34 10"/>
+                </svg>
+                <button id="game-search-clear" type="button" aria-label="Очистить поиск" hidden>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                </button>
+                <button type="button" id="games-toggle" aria-expanded="false" aria-controls="game-list">
+                    <span>Все игры</span><b></b>
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+            </div>
+            <span class="game-status" role="status" aria-live="polite"></span>
+            <div id="game-list">
+            <a class="game-card" href="/genshin" data-aliases="геншин геншин импакт генш геншик геньшин ги genshin gi">
                 <div class="game-card-face">
                     <div class="game-icon-container">
                         <img data-shop-src="images/Genshin_Impact.webp" alt="">
@@ -380,7 +416,7 @@
                     <div class="game-name">Genshin Impact</div>
                 </div>
             </a>
-            <a class="game-card" href="/hsr">
+            <a class="game-card" href="/hsr" data-aliases="hsr хср хонкай стар рейл хонкай стар рэйл хонкай старрейл стар рейл star rail">
                 <div class="game-card-face">
                     <div class="game-icon-container">
                         <img data-shop-src="images/hsr.webp" alt="">
@@ -388,7 +424,7 @@
                     <div class="game-name">Honkai: Star Rail</div>
                 </div>
             </a>
-            <a class="game-card" href="/wuwa">
+            <a class="game-card" href="/wuwa" data-aliases="wuwa ww вува ву ва вувка вутеринг вейвс вуверинг вейвс">
                 <div class="game-card-face">
                     <div class="game-icon-container">
                         <img data-shop-src="images/wuwa.webp" alt="">
@@ -396,7 +432,7 @@
                     <div class="game-name">Wuthering Waves</div>
                 </div>
             </a>
-            <a class="game-card" href="/zzz">
+            <a class="game-card" href="/zzz" data-aliases="zzz ззз зенлес зенлесс зон зеро зенлесс зон зиро">
                 <div class="game-card-face">
                     <div class="game-icon-container">
                         <img data-shop-src="images/zzz.png" alt="">
@@ -404,7 +440,7 @@
                     <div class="game-name">Zenless Zone Zero</div>
                 </div>
             </a>
-            <a class="game-card game-silver-palace" href="/silver-palace">
+            <a class="game-card game-silver-palace" href="/silver-palace" data-aliases="сильвер палас силвер палас сильвер пэлас силвер пэлас серебряный дворец">
                 <div class="game-card-face">
                     <div class="game-icon-container">
                         <img src="/static/images/catalog/silver-palace.webp" loading="lazy" decoding="async" alt=""><span class="game-new">Новинка</span>
@@ -412,39 +448,61 @@
                     <div class="game-name">Silver Palace</div>
                 </div>
             </a>
-            <a class="game-card game-petit-planet" href="/petit-planet">
+            <a class="game-card game-petit-planet" href="/petit-planet" data-aliases="петит планет пти планет петит планета маленькая планета petit">
                 <div class="game-card-face">
                     <div class="game-icon-container">
-                        <img src="/static/images/catalog/petit-planet.webp" loading="lazy" decoding="async" alt=""><span class="game-new">Новинка</span>
+                        <img src="/static/images/catalog/petit-avatar.webp" loading="lazy" decoding="async" alt=""><span class="game-new">Новинка</span>
                     </div>
                     <div class="game-name">Petit Planet</div>
                 </div>
             </a>
-            <a class="game-card game-endfield" href="/endfield">
+            <a class="game-card game-endfield" href="/endfield" data-aliases="аркнайтс аркнайтс эндфилд аркнайтс ендфилд энфилд эндфилд arknights">
                 <div class="game-card-face">
                     <div class="game-icon-container">
-                        <img src="/static/images/catalog/endfield.webp" loading="lazy" decoding="async" alt="">
+                        <img src="/static/images/catalog/endfield-avatar.webp" loading="lazy" decoding="async" alt="">
                     </div>
                     <div class="game-name">Arknights: Endfield</div>
                 </div>
             </a>
-            <a class="game-card game-brawl-stars" href="/brawl-stars">
+            <a class="game-card game-brawl-stars" href="/brawl-stars" data-aliases="бравл старс бравлстарс браво старс браул старс бравл бс bs brawlstars">
                 <div class="game-card-face">
                     <div class="game-icon-container">
-                        <img src="/static/images/catalog/brawl-stars.webp" loading="lazy" decoding="async" alt="">
+                        <img src="/static/images/catalog/brawl-avatar.png" loading="lazy" decoding="async" alt="">
                     </div>
                     <div class="game-name">Brawl Stars</div>
                 </div>
             </a>
-            <a class="game-card game-love-and-deepspace" href="/love-and-deepspace">
+            <a class="game-card game-love-and-deepspace" href="/love-and-deepspace" data-aliases="ладс лдс lads lnds lds love deepspace лав энд дипспейс лав анд дипспейс любовь и глубокий космос">
                 <div class="game-card-face">
                     <div class="game-icon-container">
-                        <img src="/static/images/catalog/love-and-deepspace.webp" loading="lazy" decoding="async" alt="">
+                        <img src="/static/images/catalog/love-avatar.webp" loading="lazy" decoding="async" alt="">
                     </div>
                     <div class="game-name">Love and Deepspace</div>
                 </div>
             </a>
-        </div>
+            <a class="game-suggest" href="https://t.me/donate_oper" target="_blank" rel="noopener noreferrer" hidden>
+                <svg class="game-letter" viewBox="0 0 100 80" aria-hidden="true">
+                    <g id="game-letter-icon" fill="none" transform="rotate(-10 50 42)">
+                        <path d="M11 33 46 8Q50 5 54 8L89 33V65Q89 71 83 71H17Q11 71 11 65Z" fill="#b75882"/>
+                        <rect x="22" y="15" width="56" height="48" rx="6" fill="#fff1ee"/>
+                        <path fill="#df85a1" d="M31 25h38v3H31zm0 7h30v3H31z"/>
+                        <path fill="#efa0bd" d="M11 33 50 54 89 33V66Q89 71 84 71H16Q11 71 11 66Z"/>
+                        <path fill="#ffd1df" d="M12 69 47 46Q50 44 53 46L88 69Q86 72 82 72H18Q14 72 12 69"/>
+                        <use href="#finder-flower" transform="translate(50 49) rotate(9)"/>
+                        <path fill="#ffe5c4" d="m84 10 2 6 6 2-6 2-2 6-2-6-6-2 6-2Zm-73 7 1.4 4.5L17 23l-4.6 1.5L11 29l-1.5-4.5L5 23l4.5-1.5Z"/>
+                    </g>
+                </svg>
+                <strong>Нет вашей игры?</strong>
+                <span>Предложить в Telegram ↗</span>
+            </a>
+            </div>
+            <div id="game-search-empty" hidden>
+                <svg class="game-letter" viewBox="0 0 100 80" aria-hidden="true"><use href="#game-letter-icon"/></svg>
+                <strong>Не нашли игру?</strong>
+                <p>Напишите, какую игру добавить в магазин.</p>
+                <a href="https://t.me/donate_oper" target="_blank" rel="noopener noreferrer">Предложить игру в Telegram ↗</a>
+            </div>
+        </section>
 
         <div class="stats-bar" style="justify-content: center;">
             <div class="stat-cell" style="flex: 0 1 340px;"><div class="stat-num" id="stat-orders">5000+</div><div class="stat-lbl">заказов выполнено</div></div>
@@ -499,6 +557,86 @@
 
     <script src="main.js?v=20261228-games"></script>
     <script>
+        // Ищем во всём каталоге. Без JavaScript остаются доступны все ссылки.
+        (() => {
+            const grid = document.querySelector('.game-grid');
+            const input = document.getElementById('game-search');
+            const clear = document.getElementById('game-search-clear');
+            const toggle = document.getElementById('games-toggle');
+            const empty = document.getElementById('game-search-empty');
+            const suggest = grid.querySelector('.game-suggest');
+            const status = grid.querySelector('.game-status');
+            const featured = 4;
+            const normalize = value => value.toLowerCase().replace(/ё/g, 'е')
+                .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+            const games = Array.from(grid.querySelectorAll('a.game-card'), card => {
+                const title = normalize(card.querySelector('.game-name').textContent);
+                const aliases = normalize(card.dataset.aliases || '');
+                return {card, words: title + ' ' + aliases, compact: title.replaceAll(' ', '')};
+            });
+            let expanded = false;
+            let singleMatch = null;
+            toggle.querySelector('b').textContent = games.length;
+
+            function matchingGames(query) {
+                if (!query) return [];
+                const tokens = query.split(' ');
+                return games.filter(({words, compact}) =>
+                    tokens.every(part => words.includes(part) || compact.includes(part)));
+            }
+            function switchLayout(text) {
+                const latin = "qwertyuiop[]asdfghjkl;'zxcvbnm,.";
+                const russian = 'йцукенгшщзхъфывапролджэячсмитьбю';
+                const [from, to] = /[а-я]/.test(text) ? [russian, latin] : [latin, russian];
+                return Array.from(text, ch => to[from.indexOf(ch)] || ch).join('');
+            }
+            function renderGames() {
+                const raw = input.value.trim().toLowerCase();
+                const searching = raw.length > 0;
+                let matches = searching ? matchingGames(normalize(raw)) : expanded ? games : games.slice(0, featured);
+                if (searching && raw.length >= 3 && !matches.length) {
+                    matches = matchingGames(normalize(switchLayout(raw)));
+                }
+                const visible = new Set(matches);
+                games.forEach(game => { game.card.hidden = !visible.has(game); });
+                const count = matches.length;
+                singleMatch = searching && count === 1 ? matches[0].card : null;
+                grid.classList.toggle('is-searching', searching);
+                grid.classList.toggle('is-expanded', expanded && !searching);
+                toggle.hidden = searching || games.length <= featured;
+                toggle.setAttribute('aria-expanded', String(expanded));
+                toggle.querySelector('span').textContent = expanded ? 'Свернуть' : 'Все игры';
+                clear.hidden = !searching;
+                empty.hidden = count !== 0;
+                suggest.hidden = searching || !expanded;
+                status.textContent = count ? 'Показано игр ' + count + ' из ' + games.length : 'Игра не найдена. Можно предложить её в Telegram.';
+            }
+            function clearSearch() {
+                input.value = '';
+                renderGames();
+                input.focus({preventScroll:true});
+            }
+            toggle.addEventListener('click', () => {
+                expanded = !expanded;
+                renderGames();
+            });
+            input.addEventListener('input', renderGames);
+            input.addEventListener('keydown', event => {
+                if (event.isComposing) return;
+                if (event.key === 'Escape' && input.value) {
+                    event.preventDefault();
+                    clearSearch();
+                } else if (event.key === 'Enter' && singleMatch) {
+                    event.preventDefault();
+                    singleMatch.click();
+                }
+            });
+            clear.addEventListener('click', clearSearch);
+            window.addEventListener('pageshow', renderGames);
+            renderGames();
+            grid.querySelector('.game-finder').hidden = false;
+        })();
+
         // --- Карусель-баннер ---
         (function () {
             const track = document.getElementById('heroTrack');

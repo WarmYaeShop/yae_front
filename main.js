@@ -225,7 +225,12 @@ const REORDER_PAGES = {
     'Genshin Impact': '/genshin',
     'Honkai: Star Rail': '/hsr',
     'Wuthering Waves': '/wuwa',
-    'Zenless Zone Zero': '/zzz'
+    'Zenless Zone Zero': '/zzz',
+    'Silver Palace': '/silver-palace',
+    'Petit Planet': '/petit-planet',
+    'Arknights: Endfield': '/endfield',
+    'Brawl Stars': '/brawl-stars',
+    'Love and Deepspace': '/love-and-deepspace'
 };
 function reorder(game, method, items) {
     const page = REORDER_PAGES[game];
@@ -1690,7 +1695,9 @@ if ('serviceWorker' in navigator) {
 function initRememberContact() {
     const contact = document.getElementById('contact-input');
     if (!contact || document.getElementById('remember-me')) return; // только на странице игры
-    const uid = document.getElementById('uid-input');
+    const uid = document.querySelector('#uid-input:not([data-skip-remember])');
+    const pageGame = document.body.dataset.catalogGame;
+    const uidKey = pageGame ? 'uid:' + pageGame : 'uid';
 
     const lbl = document.createElement('label');
     lbl.style.cssText = 'display:flex;align-items:center;gap:8px;margin-top:10px;cursor:pointer;font-size:12px;color:#a097b0;';
@@ -1698,19 +1705,24 @@ function initRememberContact() {
     (contact.closest('.input-field') || contact).insertAdjacentElement('afterend', lbl);
     const cb = document.getElementById('remember-me');
 
+    if (pageGame && !uid) lbl.lastChild.textContent = ' Запомнить контакт на этом устройстве';
     const saved = JSON.parse(localStorage.getItem('saved_contact') || 'null');
-    cb.checked = true; // по умолчанию включено
+    cb.checked = pageGame ? !!saved : true;
     if (saved) {
         if (saved.contact && !contact.value) contact.value = saved.contact;
-        if (uid && saved.uid && !uid.value) uid.value = saved.uid;
+        if (uid && saved[uidKey] && !uid.value) uid.value = saved[uidKey];
         if (saved.contactMethod === 'vk' && typeof switchContact === 'function') switchContact('vk');
     }
 
     function save() {
         if (!cb.checked) { localStorage.removeItem('saved_contact'); return; }
+        const contacts = JSON.parse(localStorage.getItem('saved_contact') || '{}');
+        const savedIds = Object.fromEntries(Object.entries(contacts).filter(([key]) =>
+            key === 'uid' || (key.startsWith('uid:') && Object.hasOwn(REORDER_PAGES, key.slice(4)))));
         localStorage.setItem('saved_contact', JSON.stringify({
             contact: contact.value || '',
-            uid: uid ? (uid.value || '') : '',
+            ...savedIds,
+            ...(uid ? {[uidKey]: uid.value || ''} : {}),
             contactMethod: (typeof currentContact !== 'undefined') ? currentContact : 'tg'
         }));
     }

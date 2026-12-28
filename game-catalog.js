@@ -1,4 +1,4 @@
-// Shared by the four game pages. Prices are authoritative for both methods.
+// Shared by the game pages. Prices are authoritative for both methods.
 const methodDrafts = { login: {}, uid: {} };
 let catalogReady = false;
 
@@ -17,7 +17,7 @@ function readSavedMethod() {
             }
         } catch {}
     }
-    return previous?.method === 'uid' ? 'uid' : 'login';
+    return previous && Object.hasOwn(methodDrafts, previous.method) ? previous.method : currentMethod;
 }
 
 function saveMethodCart() {
@@ -32,12 +32,16 @@ function saveMethodCart() {
     } catch {}
 }
 
+function quantityLimit(name) {
+    return typeof CATALOG_LIMITS !== 'undefined' ? Math.min(CATALOG_LIMITS[GAME_NAME]?.[name] || 999, 999) : Infinity;
+}
+
 function availableItems(items) {
     const prices = serverPrices[currentMethod] || {};
     return Object.fromEntries(Object.entries(items || {}).filter(([name, qty]) =>
         Object.hasOwn(prices, name) && Number(prices[name]) > 0 &&
         Number.isSafeInteger(qty) && qty > 0
-    ));
+    ).map(([name, qty]) => [name, Math.min(qty, quantityLimit(name))]));
 }
 
 function switchMethod(method) {
@@ -48,6 +52,8 @@ function switchMethod(method) {
 
 function showMethod(method) {
     currentMethod = method;
+    const label = document.getElementById('cover-method');
+    if (label) label.textContent = method === 'uid' ? 'По UID' : 'По входу';
     document.getElementById('method-switcher').classList.toggle('uid-active', method === 'uid');
     for (const name of ['login', 'uid']) {
         document.getElementById('btn-' + name).classList.toggle('active', method === name);
@@ -186,6 +192,12 @@ async function fetchPrices() {
         methodDrafts[currentMethod] = reorder.items;
     }
     const uidAvailable = Object.values(serverPrices.uid || {}).some(price => Number(price) > 0);
+    if (document.body.dataset.catalogGame) {
+        const loginAvailable = Object.values(serverPrices.login || {}).some(price => Number(price) > 0);
+        document.getElementById('method-switcher').hidden = !(uidAvailable && loginAvailable);
+        if (!loginAvailable && uidAvailable) currentMethod = 'uid';
+        if (loginAvailable && !uidAvailable) currentMethod = 'login';
+    }
     const uidLabel = document.getElementById('uid-availability');
     if (uidLabel) uidLabel.textContent = uidAvailable ? 'ID и сервер' : 'Пока недоступно';
     catalogReady = true;
@@ -223,6 +235,11 @@ function flyToCart(button) {
 }
 
 function addToCart(event, productName) {
+    const limit = quantityLimit(productName);
+    if ((cart[productName] || 0) >= limit) {
+        toast('В один заказ можно добавить до ' + limit + ' шт.', 'info');
+        return;
+    }
     cart[productName] = (cart[productName] || 0) + 1;
     updateCartUI();
     if (event?.currentTarget && !document.body.classList.contains('low-end-mode') &&
@@ -235,7 +252,7 @@ function removeFromCart(name) {
     if (Object.keys(cart).length === 0) { prevStep(); }
 }
 
-// Общая корзина четырёх игр. Источник количества один и для выдачи поиска, и для заказа.
+// Общая корзина игр. Источник количества один и для выдачи поиска, и для заказа.
 function syncCatalogButtons() {
     for (const plus of document.querySelectorAll('#products-grid .buy-btn')) {
         const name = decodeURIComponent(plus.dataset.name);
@@ -245,6 +262,9 @@ function syncCatalogButtons() {
         card.classList.toggle('in-cart', qty > 0);
         card.querySelector('.card-count').textContent = qty || '';
         plus.textContent = qty ? '+' : 'В корзину';
+        if (Number.isFinite(quantityLimit(name))) {
+            plus.setAttribute('aria-disabled', String(qty >= quantityLimit(name)));
+        }
         const label = productDisplayName(name);
         plus.setAttribute('aria-label', (qty ? 'Добавить ещё один' : 'В корзину') + ' · ' + label);
         minus.setAttribute('aria-label', 'Убрать один · ' + label);
@@ -276,6 +296,7 @@ function updateCartUI() {
         </div>`;
         for (const btn of row.querySelectorAll('.qty-btn')) {
             btn.dataset.name = name;
+            if (btn.dataset.change === '1' && qty >= quantityLimit(name)) btn.setAttribute('aria-disabled', 'true');
             const action = btn.dataset.change === '1' ? 'Добавить' : 'Убрать';
             btn.setAttribute('aria-label', action + ' один · ' + productDisplayName(name));
         }

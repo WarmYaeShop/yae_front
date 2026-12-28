@@ -9,11 +9,11 @@
     <meta name="apple-mobile-web-app-title" content="Yae Shop">
     <link rel="apple-touch-icon" href="images/Genshin_Impact.webp">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <meta name="description" content="Yae Shop — быстрый и недорогой донат в Genshin Impact, Honkai: Star Rail, Wuthering Waves, Zenless Zone Zero. Пополнение по UID и по входу, бонусы и акции 🌸">
+    <meta name="description" content="Yae Shop — быстрый и недорогой донат в Genshin Impact, Honkai: Star Rail, Wuthering Waves, Zenless Zone Zero, Silver Palace, Petit Planet, Arknights: Endfield, Brawl Stars и Love and Deepspace. Пополнение по UID и по входу, бонусы и акции 🌸">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Yae Shop">
     <meta property="og:title" content="Yae Shop — пополнение игр">
-    <meta property="og:description" content="Пополнение Genshin, HSR, WuWa, ZZZ по выгодным ценам. Быстро, безопасно, с бонусами и акциями 🌸">
+    <meta property="og:description" content="Выберите игру и соберите заказ. В каталоге есть Silver Palace, Petit Planet, Genshin Impact и ещё шесть игр.">
     <meta property="og:image" content="https://yaeshop.net/images/banner_main.webp">
     <meta property="og:url" content="https://yaeshop.net/">
     <meta name="twitter:card" content="summary_large_image">
@@ -24,7 +24,7 @@
       "@type": "OnlineStore",
       "name": "Yae Shop",
       "url": "https://yaeshop.net/",
-      "description": "Пополнение игровых балансов: Genshin Impact, Honkai: Star Rail, Wuthering Waves, Zenless Zone Zero. По UID и по входу.",
+      "description": "Пополнение игровых балансов: Genshin Impact, Honkai: Star Rail, Wuthering Waves, Zenless Zone Zero, Silver Palace, Petit Planet, Arknights: Endfield, Brawl Stars и Love and Deepspace. По UID и по входу.",
       "image": "https://yaeshop.net/images/banner_main.webp",
       "email": "donatebyyaemiko@gmail.com",
       "priceRange": "₽"
@@ -275,6 +275,7 @@
             .game-name { font-size: 14px; }
         }
     </style>
+    <link rel="stylesheet" href="/game-covers.css?v=20261228-games">
     <script src="components.js?v=20261214-snow"></script>
 </head>
 <body>
@@ -289,7 +290,7 @@
                     <div class="hero-content">
                         <h2>Donate by Yae Miko</h2>
                         <p>Игровая валюта, подписки и боевые пропуски для ваших любимых игр.</p>
-                        <button class="hero-btn" onclick="document.querySelector('.game-grid').scrollIntoView({behavior:'smooth', block:'center'})">Выбрать игру →</button>
+                        <button class="hero-btn" onclick="document.querySelector('.game-grid').scrollIntoView({behavior:'smooth', block:'start'})">Выбрать игру →</button>
                     </div>
                 </div>
                 <div class="hero-slide hero-genshin" style="background-color:#1d3a5c;">
@@ -403,6 +404,46 @@
                     <div class="game-name">Zenless Zone Zero</div>
                 </div>
             </a>
+            <a class="game-card game-silver-palace" href="/silver-palace">
+                <div class="game-card-face">
+                    <div class="game-icon-container">
+                        <img src="/static/images/catalog/silver-palace.webp" loading="lazy" decoding="async" alt=""><span class="game-new">Новинка</span>
+                    </div>
+                    <div class="game-name">Silver Palace</div>
+                </div>
+            </a>
+            <a class="game-card game-petit-planet" href="/petit-planet">
+                <div class="game-card-face">
+                    <div class="game-icon-container">
+                        <img src="/static/images/catalog/petit-planet.webp" loading="lazy" decoding="async" alt=""><span class="game-new">Новинка</span>
+                    </div>
+                    <div class="game-name">Petit Planet</div>
+                </div>
+            </a>
+            <a class="game-card game-endfield" href="/endfield">
+                <div class="game-card-face">
+                    <div class="game-icon-container">
+                        <img src="/static/images/catalog/endfield.webp" loading="lazy" decoding="async" alt="">
+                    </div>
+                    <div class="game-name">Arknights: Endfield</div>
+                </div>
+            </a>
+            <a class="game-card game-brawl-stars" href="/brawl-stars">
+                <div class="game-card-face">
+                    <div class="game-icon-container">
+                        <img src="/static/images/catalog/brawl-stars.webp" loading="lazy" decoding="async" alt="">
+                    </div>
+                    <div class="game-name">Brawl Stars</div>
+                </div>
+            </a>
+            <a class="game-card game-love-and-deepspace" href="/love-and-deepspace">
+                <div class="game-card-face">
+                    <div class="game-icon-container">
+                        <img src="/static/images/catalog/love-and-deepspace.webp" loading="lazy" decoding="async" alt="">
+                    </div>
+                    <div class="game-name">Love and Deepspace</div>
+                </div>
+            </a>
         </div>
 
         <div class="stats-bar" style="justify-content: center;">
@@ -456,7 +497,7 @@
 
     <script>renderFooter();</script>
 
-    <script src="main.js?v=20261214-rose"></script>
+    <script src="main.js?v=20261228-games"></script>
     <script>
         // --- Карусель-баннер ---
         (function () {

@@ -1,0 +1,64 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="referrer" content="strict-origin">
+    <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="theme-color" content="#14101d">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <title>Blood Strike | Yae Shop</title>
+    <link rel="canonical" href="https://yaeshop.net/blood-strike">
+    <meta name="description" content="Blood Strike. Золото, пропуски и сундуки. Пополнение по UID на Yae Shop.">
+    <meta property="og:title" content="Blood Strike | Yae Shop">
+    <meta property="og:image" content="https://yaeshop.net/static/images/catalog/blood-strike-avatar.webp">
+    <!-- Анти-мигание: пока styles.css не применился, служебные слои скрыты.
+         Без этого боковое меню и модалки на секунду видны «голым» списком. -->
+    <style>
+        html, body { background: #14101d; margin: 0; }
+        .side-menu { position: fixed; top: 0; right: -380px; }
+        .modal-overlay, .menu-overlay, .profile-dropdown { opacity: 0; visibility: hidden; }
+        #preloader { position: fixed; inset: 0; z-index: 100000; background: #0f0c14; }
+    </style>
+    <!-- Шрифты с нашего сервера; предзагружаем то, что видно сразу: логотип и русский текст -->
+    <link rel="preload" href="/static/fonts/marckscript-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/static/fonts/grandstander-yae.woff" as="font" type="font/woff" crossorigin>
+    <link rel="preload" href="/static/fonts/roboto-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="styles.css?v=20261214-rose">
+    <link rel="stylesheet" href="game-styles.css?v=20261214-rose">
+    <link rel="stylesheet" href="/game-covers.css?v=20261230-uid">
+    <link rel="stylesheet" href="/uid.css?v=20261230-uid">
+    <script src="components.js?v=20261214-snow"></script>
+</head>
+<body data-uid-only data-catalog-game="Blood Strike" class="uid-page game-blood-strike" data-token="coin" style="--game-accent:#ffdfa2;--game-shade:#ce6c34">
+
+    <script>renderHeader(true);</script>
+
+    <main>
+        <div class="content-left">
+            <div class="game-header game-cover">
+                <span class="uid-portrait"><img width="160" height="160" src="/static/images/catalog/blood-strike-avatar.webp" alt="" fetchpriority="high"></span>
+                <div class="cover-copy">
+                    <span class="cover-method" id="cover-method">По UID</span>
+                    <h1>Blood Strike</h1>
+                    <p>Золото, пропуски и сундуки</p>
+                </div>
+            </div>
+            <div class="method-switch" id="method-switcher" hidden>
+                <div class="method-switch-slider"></div>
+                <button class="method-btn" id="btn-login" onclick="switchMethod('login')">По входу</button>
+                <button class="method-btn" id="btn-uid" onclick="switchMethod('uid')">По UID</button>
+            </div>
+            <p class="catalog-note">Для заказа скопируйте User ID из вашего профиля.</p>
+            <h2 class="section-label">Выберите товары</h2>
+            <div class="products-grid" id="products-grid"></div>
+        </div>
+    </main>
+    <script src="/product-art.js?v=20261230-uid"></script>
+    <script src="/shop-game.js?v=20261230-uid"></script>
+    <script>renderFooter();</script>
+    <script src="/main.js?v=20261230-uid"></script>
+    <script src="/game-catalog.js?v=20261230-uid"></script>
+    <script src="/checkout-form.js?v=20261230-uid"></script>
+</body>
+</html>

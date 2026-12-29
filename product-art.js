@@ -22,6 +22,7 @@ const GAME_PRODUCT_ART = {
     "2000 гемов": "bs-2000.webp"
   },
   "Love and Deepspace": {
+    "60 Crystals": "ld-gem.webp",
     "300 Crystals": "ld-gem.webp",
     "450 Crystals": "ld-gem.webp",
     "980 Crystals": "ld-gem.webp",

@@ -230,7 +230,24 @@ const REORDER_PAGES = {
     'Petit Planet': '/petit-planet',
     'Arknights: Endfield': '/endfield',
     'Brawl Stars': '/brawl-stars',
-    'Love and Deepspace': '/love-and-deepspace'
+    'Love and Deepspace': '/love-and-deepspace',
+    'Aniimo': '/aniimo',
+    'Identity V': '/identity-v',
+    'AFK Journey': '/afk-journey',
+    'Silver and Blood': '/silver-and-blood',
+    'Light and Night': '/light-and-night',
+    'Where Winds Meet': '/where-winds-meet',
+    'Farlight 84': '/farlight-84',
+    'Marvel Rivals': '/marvel-rivals',
+    'Mobile Legends': '/mobile-legends',
+    'PUBG Mobile': '/pubg-mobile',
+    'Arena Breakout': '/arena-breakout',
+    'Blood Strike': '/blood-strike',
+    'State of Survival': '/state-of-survival',
+    'Delta Force': '/delta-force',
+    'Honor of Kings': '/honor-of-kings',
+    'ZEPETO': '/zepeto',
+    'NEW STATE Mobile': '/new-state-mobile'
 };
 function reorder(game, method, items) {
     const page = REORDER_PAGES[game];
@@ -514,8 +531,7 @@ function orderTrackerHTML(order) {
     const {status, method, manager_received} = order;
     // step: сколько шагов пройдено (0..3); fail — заказ отменён/ошибка
     let step = 0, fail = false;
-    if (method === 'uid' && (status === 'Ожидает оплаты' || status === 'В обработке')) step = 1;
-    else if (status === 'Оплачен') step = (method === 'uid' || (method === 'login' && manager_received === true)) ? 2 : 1;
+    if (status === 'Оплачен') step = method === 'login' && manager_received === true ? 2 : 1;
     else if (status === 'Уточняем данные') step = 1;
     else if (status === 'Выполнен') step = 3;
     else if (status === 'Отменён' || status === 'Отменен' || status === 'Ошибка оплаты') { step = 1; fail = true; }
@@ -632,7 +648,8 @@ async function refreshOrdersList() {
                 if (o.status === 'Ожидает оплаты' || o.status === 'В обработке') statusColor = '#ffcc00';
                 if (o.status === 'Ошибка оплаты' || o.status === 'Отменен') statusColor = '#ff4d4d';
                 const canPay = o.status === 'Ожидает оплаты' || o.status === 'Ошибка оплаты';
-                const canReorder = !canPay && REORDER_PAGES[o.game] && o.items && Object.keys(o.items).length;
+                const uidPending = o.method === 'uid' && !['Выполнен', 'Отменён', 'Отменен'].includes(o.status);
+                const canReorder = !canPay && !uidPending && REORDER_PAGES[o.game] && o.items && Object.keys(o.items).length;
 
                 container.innerHTML += `
                     <div style="background: rgba(20, 15, 25, 0.8); border: 1px solid #3a2b4d; border-radius: 12px; padding: 15px; margin-bottom: 10px; transition: 0.3s;" onmouseover="this.style.borderColor='#ff7eb3'" onmouseout="this.style.borderColor='#3a2b4d'">
@@ -647,7 +664,7 @@ async function refreshOrdersList() {
                         </div>
                         ${orderTrackerHTML(o)}
                         ${epicOrderHTML(o)}
-                        ${o.status === 'Уточняем данные' ? '<p>' + paymentStatusMessage(o) + '</p>' : ''}
+                        ${o.status === 'Уточняем данные' || (uidPending && o.status === 'Оплачен') ? '<p>' + paymentStatusMessage(o) + '</p>' : ''}
                         ${canPay && o.pay_expires_in ? `<div class="order-pay-left">${icon('clock', 'ic-in')}На оплату осталось ~${Math.max(1, Math.ceil(o.pay_expires_in / 60))} мин</div>` : ''}
                         ${canPay ? `<button onclick="${o.pay_token ? `openPayForOrder(${o.id}, '${o.pay_token}', this)` : `repayOrder(${o.id}, this)`}" style="margin-top: 12px; width: 100%; background: linear-gradient(90deg, #ff4dff, #b300b3); border: none; color: #fff; padding: 10px; border-radius: 9px; font-weight: bold; cursor: pointer; transition: 0.2s; box-shadow: 0 4px 12px rgba(255, 77, 255, 0.25);">${icon('card', 'ic-in ic-white')}Оплатить</button>` : ''}
                         ${canReorder ? `<button onclick="reorderById(${o.id})" style="margin-top: 12px; width: 100%; background: transparent; border: 1px solid #ff7eb3; color: #ff7eb3; padding: 9px; border-radius: 9px; font-weight: bold; cursor: pointer; transition: 0.2s;" onmouseover="this.style.background='rgba(255,126,179,0.12)'" onmouseout="this.style.background='transparent'">${icon('repeat', 'ic-in')}Заказать снова</button>` : ''}
@@ -1807,7 +1824,7 @@ function stopPaymentConfirmation() {
 function paymentStatusMessage(order) {
     if (order.status === 'Выполнен') return 'Ваш заказ выполнен. Спасибо за покупку!';
     if (order.status === 'Оплачен') {
-        if (order.method === 'uid') return 'Пополнение по UID обычно приходит в течение 15 минут после оплаты.';
+        if (order.method === 'uid') return 'Ждём подтверждения пополнения. Когда оно придёт, статус изменится на «Выполнен». Повторно платить не нужно.';
         if (order.method === 'login' && order.manager_received === true) {
             return 'Менеджер напишет вам по указанному контакту, чтобы согласовать вход в игру.';
         }

@@ -45,7 +45,7 @@ const CATALOG_LIMITS = {
         "1220 астроник · БП → парный+": 1
     }
 };
-let currentMethod = GAME_NAME === 'Love and Deepspace' ? 'uid' : 'login';
+let currentMethod = document.body.hasAttribute('data-uid-only') ? 'uid' : 'login';
 let currentContact = 'tg';
 let serverPrices = {login: {}, uid: {}};
 let cart = {};
@@ -154,7 +154,93 @@ function switchContact(method) {
 }
 
 
+// One local vector sprite for the UID categories, no per-product network requests.
+if (document.body.dataset.token) {
+    document.body.insertAdjacentHTML('beforeend', `
+        <svg width="0" height="0" aria-hidden="true" style="position:absolute;overflow:hidden">
+        <defs>
+            <linearGradient id="u-edge" x2="0.4" y2="1">
+                <stop stop-color="#fff"/><stop offset=".38" stop-color="var(--game-accent)"/>
+                <stop offset=".76" stop-color="var(--game-shade)"/><stop offset="1" stop-color="#513567"/>
+            </linearGradient>
+            <linearGradient id="u-metal" x2=".28" y2="1">
+                <stop stop-color="#fff9db"/><stop offset=".45" stop-color="#ffd18c"/>
+                <stop offset=".85" stop-color="#a76444"/><stop offset="1" stop-color="#fff0b7"/>
+            </linearGradient>
+            <radialGradient id="u-glass" cx=".28" cy=".22" r=".84">
+                <stop stop-color="#fff"/><stop offset=".45" stop-color="var(--game-accent)"/>
+                <stop offset=".82" stop-color="var(--game-shade)"/><stop offset="1" stop-color="#532f6c"/>
+            </radialGradient>
+            <path id="u-flare" d="M0-12Q1-1 9 0Q1 1 0 12Q-1 1-9 0Q-1-1 0-12Z" fill="#fffdf3"/>
+            <g id="u-gem">
+                <path d="M15 42L33 21H67L85 42L50 81Z" stroke="#fff9ff" stroke-width="1.5" fill="url(#u-edge)"/>
+                <path d="M15 42L50 81L33 43L50 21H33Z" fill="var(--game-accent)" opacity=".8"/>
+                <path d="M50 81L67 43L85 42Z" fill="#371552" opacity=".52"/>
+                <path d="M15 42L33 43L50 21L67 43L85 42M33 21L33 43L50 81L67 43V21M33 43H67" fill="none" stroke="#fff" opacity=".66"/>
+                <path d="M33 43H67L50 81Z" fill="#fff" opacity=".37"/>
+            </g>
+            <g id="u-coin">
+                <circle cx="50" cy="52" r="32" fill="#863f43"/>
+                <circle cx="50" cy="48" r="32" fill="url(#u-metal)" stroke="#fff0c1"/>
+                <circle cx="50" cy="48" r="25" fill="url(#u-glass)" stroke="#905641"/>
+                <path d="M50 27L58 42L70 48L58 54L50 69L42 54L30 48L42 42Z" fill="url(#u-metal)" stroke="#fffbd3"/>
+                <path d="M50 39L55 48L50 57L45 48Z" fill="var(--game-shade)"/>
+            </g>
+            <g id="u-token">
+                <path d="M50 13L82 31V68L50 86L18 68V31Z" fill="url(#u-edge)" stroke="#fff" stroke-width="1.2"/>
+                <path d="M50 21L74 35V63L50 77L26 63V35Z" fill="#241137" fill-opacity=".52" stroke="var(--game-accent)"/>
+                <path d="M34 59L51 31L56 40L45 59ZM50 59L59 44L68 59Z" fill="url(#u-metal)"/>
+            </g>
+            <g id="u-seal">
+                <path d="M25 29L52 7L76 30L86 55L63 81L34 82L13 54Z" fill="url(#u-glass)" stroke="#fff1d3"/>
+                <circle cx="50" cy="49" r="25" fill="var(--game-shade)" stroke="url(#u-metal)" stroke-width="3"/>
+                <path d="M37 39H63L50 65Z" fill="none" stroke="#fff3d4" stroke-width="4"/>
+            </g>
+            <g id="u-pearl">
+                <circle cx="50" cy="48" r="28" fill="url(#u-glass)" stroke="#fff"/>
+                <ellipse cx="50" cy="48" rx="43" ry="12" transform="rotate(-26 50 48)" fill="none" stroke="url(#u-metal)" stroke-width="3"/>
+                <use href="#u-flare" transform="translate(36 34) scale(.8)"/>
+            </g>
+            <path id="u-star" d="M50 12L60 35L85 39L67 56L72 81L50 69L28 81L33 56L15 39L40 35Z" fill="url(#u-edge)" stroke="#ffedc8" stroke-width="2"/>
+            <g id="u-moon">
+                <path d="M63 16A34 34 0 1 0 84 54A26 26 0 1 1 63 16Z" fill="url(#u-glass)" stroke="#ffe0cc" stroke-width="2"/>
+                <use href="#u-star" transform="translate(40 14) scale(.45)"/>
+            </g>
+            <g id="u-pass" transform="rotate(-14 50 50)">
+                <rect x="17" y="30" width="70" height="46" rx="7" fill="#715470" stroke="#ffdaa3" transform="rotate(19 50 50)"/>
+                <rect x="13" y="24" width="74" height="47" rx="6" fill="url(#u-edge)" stroke="#fff2d6" stroke-width="2"/>
+                <path d="M71 25V71" stroke="#432660" stroke-width="1.6" stroke-dasharray="3"/>
+                <use href="#u-star" transform="translate(18 24) scale(.48)"/>
+            </g>
+            <g id="u-box">
+                <path d="M22 40H78V78H22Z" fill="url(#u-edge)" stroke="#fff2dc"/>
+                <rect x="17" y="32" width="66" height="14" rx="3" fill="var(--game-accent)" stroke="#fff"/>
+                <path d="M50 33C30 7 19 29 50 33C81 29 70 7 50 33V78" fill="none" stroke="url(#u-metal)" stroke-width="6"/>
+            </g>
+        </defs></svg>`);
+}
+
+function uidArt(name) {
+    let shape = document.body.dataset.token;
+    if (/пропуск|карта|газета|справочник|pass/i.test(name)) shape = 'pass';
+    else if (/сундук|кейс|роста|выбор новичка/i.test(name)) shape = 'box';
+    else if (GAME_NAME === 'Light and Night' && /[а-я]/i.test(name)) shape = 'box';
+    else if (GAME_NAME === 'ZEPETO' && /монет/i.test(name)) shape = 'coin';
+    const multiple = !['pass','box'].includes(shape);
+    const price = serverPrices.uid[name];
+    const stack = multiple && price >= 750;
+    const pile = multiple && price >= 2600;
+    const token = transform => '<use href="#u-' + shape + '" transform="' + transform + '"/>';
+    return '<svg class="uid-art" viewBox="0 0 100 100" aria-hidden="true">' +
+        (stack ? token('translate(39 2) scale(.68) rotate(19 50 50)') : '') +
+        (pile ? token('translate(-11 2) scale(.68) rotate(-23 50 50)') : '') +
+        token(stack ? (pile ? 'translate(12 28) scale(.76)' : 'translate(-4 16) scale(.82)') : 'rotate(-8 50 50)') +
+        '<use href="#u-flare" transform="translate(27 22) scale(.82)"/>' +
+        '<use href="#u-flare" transform="translate(83 69) scale(.59)"/></svg>';
+}
+
 function getIcon(name) {
+    if (document.body.dataset.token) return uidArt(name);
     const file = GAME_PRODUCT_ART[GAME_NAME]?.[name];
     if (!file || !/^[a-z0-9-]+\.webp$/.test(file)) return '🎁';
     return '<img src="/static/images/catalog/' + file + '" alt="" loading="lazy" width="100" height="100">';

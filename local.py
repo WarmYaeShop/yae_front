@@ -9,9 +9,15 @@ API_URL = "http://localhost:8001"
 
 app = FastAPI()
 
-PUBLIC_PAGES = {"index", "genshin", "hsr", "wuwa", "zzz", "silver-palace", "petit-planet", "endfield", "brawl-stars", "love-and-deepspace", "offer", "privacy", "terms", "admin-panel", "404"}
+PUBLIC_PAGES = {
+    "index", "offer", "privacy", "terms", "admin-panel", "404",
+    "genshin", "hsr", "wuwa", "zzz", "silver-palace", "petit-planet", "endfield", "brawl-stars",
+    "love-and-deepspace", "aniimo", "identity-v", "afk-journey", "silver-and-blood", "light-and-night",
+    "where-winds-meet", "farlight-84", "marvel-rivals", "mobile-legends", "pubg-mobile", "arena-breakout",
+    "blood-strike", "state-of-survival", "delta-force", "honor-of-kings", "zepeto", "new-state-mobile",
+}
 PUBLIC_FILES = {"main.js", "game-covers.css", "shop-game.js", "product-art.js", "components.js", "game-catalog.js", "checkout-form.js", "sw.js", "styles.css",
-                "game-styles.css", "favicon.svg", "robots.txt", "sitemap.xml", "manifest.json"}
+                "game-styles.css", "uid.css", "favicon.svg", "robots.txt", "sitemap.xml", "manifest.json"}
 PUBLIC_FILES.update(f"static/images/{game}-motion-v1.mp4" for game in ("paimon", "hsr", "wuwa", "zzz"))
 PUBLIC_ASSET_TYPES = {".png", ".webp", ".jpg", ".jpeg", ".gif", ".svg", ".ico", ".woff", ".woff2"}
 

@@ -17,6 +17,11 @@ function readSavedMethod() {
             }
         } catch {}
     }
+    if (uidOnlyGame()) return 'uid';
+    if (GAME_NAME === 'Wuthering Waves') {
+        const requested = new URLSearchParams(location.search).get('method');
+        if (Object.hasOwn(methodDrafts, requested)) return requested;
+    }
     return previous && Object.hasOwn(methodDrafts, previous.method) ? previous.method : currentMethod;
 }
 
@@ -33,7 +38,16 @@ function saveMethodCart() {
 }
 
 function quantityLimit(name) {
+    if (currentMethod === 'uid') {
+        const limit = Number(PRODUCT_META[GAME_NAME]?.[name]?.limit);
+        if (Number.isSafeInteger(limit) && limit > 0) return Math.min(limit, 999);
+    }
     return typeof CATALOG_LIMITS !== 'undefined' ? Math.min(CATALOG_LIMITS[GAME_NAME]?.[name] || 999, 999) : Infinity;
+}
+
+function uidOnlyGame() {
+    // Love and Deepspace also has older page shells in browser caches.
+    return GAME_NAME === 'Love and Deepspace' || document.body.hasAttribute('data-uid-only');
 }
 
 function availableItems(items) {
@@ -52,6 +66,13 @@ function switchMethod(method) {
 
 function showMethod(method) {
     currentMethod = method;
+    if (GAME_NAME === 'Wuthering Waves') {
+        const url = new URL(location.href);
+        if (url.searchParams.has('method') && url.searchParams.get('method') !== method) {
+            url.searchParams.set('method', method);
+            history.replaceState(history.state, '', url);
+        }
+    }
     const label = document.getElementById('cover-method');
     if (label) label.textContent = method === 'uid' ? 'По UID' : 'По входу';
     document.getElementById('method-switcher').classList.toggle('uid-active', method === 'uid');
@@ -153,6 +174,7 @@ function loadCatalogDetails() {
         if (catalogReady && meta[GAME_NAME]) {
             // The provisional flat list has no category tabs or search field.
             const focus = document.activeElement.closest('#products-grid button');
+            if (currentMethod === 'uid') cart = availableItems(cart);
             renderCurrentCatalog();
             updateCartUI();
             if (focus?.dataset.name) {
@@ -179,6 +201,8 @@ async function fetchPrices() {
         const prices = await requestPrices();
         if (!prices[GAME_NAME]) throw new Error('Missing game prices');
         serverPrices = prices[GAME_NAME];
+        if (uidOnlyGame()) serverPrices.login = {};
+        else if (GAME_NAME !== 'Wuthering Waves') serverPrices.uid = {};
     } catch (error) {
         console.warn(error);
         grid.innerHTML = '<div>Не удалось загрузить цены. <button type="button">Повторить</button></div>';
@@ -192,7 +216,7 @@ async function fetchPrices() {
         methodDrafts[currentMethod] = reorder.items;
     }
     const uidAvailable = Object.values(serverPrices.uid || {}).some(price => Number(price) > 0);
-    if (document.body.dataset.catalogGame) {
+    if (document.body.dataset.catalogGame && GAME_NAME !== 'Wuthering Waves') {
         const loginAvailable = Object.values(serverPrices.login || {}).some(price => Number(price) > 0);
         document.getElementById('method-switcher').hidden = !(uidAvailable && loginAvailable);
         if (!loginAvailable && uidAvailable) currentMethod = 'uid';
@@ -235,6 +259,10 @@ function flyToCart(button) {
 }
 
 function addToCart(event, productName) {
+    if (currentMethod === 'uid' && Object.values(cart).reduce((sum, qty) => sum + qty, 0) >= 999) {
+        toast('В один заказ по UID можно добавить до 999 товаров.', 'info');
+        return;
+    }
     const limit = quantityLimit(productName);
     if ((cart[productName] || 0) >= limit) {
         toast('В один заказ можно добавить до ' + limit + ' шт.', 'info');
@@ -319,7 +347,9 @@ function updateCartUI() {
     total.textContent = _rub(sum);
     total.dataset.val = sum;
     setCheckoutTotal(sum);
-    document.getElementById('btn-continue').disabled = empty;
+    const tooMany = currentMethod === 'uid' && count > 999;
+    document.getElementById('btn-continue').disabled = empty || tooMany;
+    if (tooMany) toast('Уменьшите количество товаров до 999, чтобы продолжить.', 'info');
     document.getElementById('cart-count').textContent = count || '';
     const shortcut = document.getElementById('cart-float-btn');
     shortcut.hidden = empty;

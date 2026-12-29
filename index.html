@@ -208,7 +208,7 @@
             .hero-carousel .hero-genshin h2 { font-size: 20px; }
         }
         .hero-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255,255,255,0.12); z-index: 4; }
-        .hero-progress-bar { height: 100%; width: 0; background: linear-gradient(90deg, #ff7eb3, #ff4dff); box-shadow: 0 0 10px rgba(255,126,179,0.6); }
+        .hero-progress-bar { height: 100%; transform: scaleX(0); transform-origin: left center; background: linear-gradient(90deg, #ff7eb3, #ff4dff); box-shadow: 0 0 10px rgba(255,126,179,0.6); }
         @media (max-width: 700px) {
             .hero-slide { height: 220px; }
             .hero-content { max-width: 85%; padding: 0 25px; }
@@ -275,7 +275,7 @@
             .game-name { font-size: 14px; }
         }
     </style>
-    <link rel="stylesheet" href="/game-covers.css?v=20261228-search">
+    <link rel="stylesheet" href="/game-covers.css?v=20261230-uid">
     <script src="components.js?v=20261214-snow"></script>
 </head>
 <body>
@@ -379,10 +379,14 @@
                 <button id="game-search-clear" type="button" aria-label="Очистить поиск" hidden>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
                 </button>
-                <button type="button" id="games-toggle" aria-expanded="false" aria-controls="game-list">
-                    <span>Все игры</span><b></b>
-                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                </button>
+                <div class="game-filters" role="group" aria-label="Способ пополнения">
+                    <button type="button" id="games-toggle" aria-expanded="false" aria-controls="game-list">
+                        <span>Все игры</span><b>26</b>
+                        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </button>
+                    <button type="button" data-filter="uid" aria-pressed="false" aria-controls="game-list">По UID<b>19</b></button>
+                    <button type="button" data-filter="login" aria-pressed="false" aria-controls="game-list">По входу<b>8</b></button>
+                </div>
             </div>
             <span class="game-status" role="status" aria-live="polite"></span>
             <div id="game-list">
@@ -424,7 +428,7 @@
                     <div class="game-name">Honkai: Star Rail</div>
                 </div>
             </a>
-            <a class="game-card" href="/wuwa" data-aliases="wuwa ww вува ву ва вувка вутеринг вейвс вуверинг вейвс">
+            <a class="game-card" href="/wuwa" data-method="login uid" data-aliases="вуву вейвз вузеринг wuwa ww вува ву ва вувка вутеринг вейвс вуверинг вейвс">
                 <div class="game-card-face">
                     <div class="game-icon-container">
                         <img data-shop-src="images/wuwa.webp" alt="">
@@ -443,7 +447,7 @@
             <a class="game-card game-silver-palace" href="/silver-palace" data-aliases="сильвер палас силвер палас сильвер пэлас силвер пэлас серебряный дворец">
                 <div class="game-card-face">
                     <div class="game-icon-container">
-                        <img src="/static/images/catalog/silver-palace.webp" loading="lazy" decoding="async" alt=""><span class="game-new">Новинка</span>
+                        <img data-cover="/static/images/catalog/silver-palace.webp" loading="lazy" decoding="async" alt=""><span class="game-new">Новинка</span>
                     </div>
                     <div class="game-name">Silver Palace</div>
                 </div>
@@ -451,7 +455,7 @@
             <a class="game-card game-petit-planet" href="/petit-planet" data-aliases="петит планет пти планет петит планета маленькая планета petit">
                 <div class="game-card-face">
                     <div class="game-icon-container">
-                        <img src="/static/images/catalog/petit-avatar.webp" loading="lazy" decoding="async" alt=""><span class="game-new">Новинка</span>
+                        <img data-cover="/static/images/catalog/petit-avatar.webp" loading="lazy" decoding="async" alt=""><span class="game-new">Новинка</span>
                     </div>
                     <div class="game-name">Petit Planet</div>
                 </div>
@@ -459,7 +463,7 @@
             <a class="game-card game-endfield" href="/endfield" data-aliases="аркнайтс аркнайтс эндфилд аркнайтс ендфилд энфилд эндфилд arknights">
                 <div class="game-card-face">
                     <div class="game-icon-container">
-                        <img src="/static/images/catalog/endfield-avatar.webp" loading="lazy" decoding="async" alt="">
+                        <img data-cover="/static/images/catalog/endfield-avatar.webp" loading="lazy" decoding="async" alt="">
                     </div>
                     <div class="game-name">Arknights: Endfield</div>
                 </div>
@@ -467,17 +471,153 @@
             <a class="game-card game-brawl-stars" href="/brawl-stars" data-aliases="бравл старс бравлстарс браво старс браул старс бравл бс bs brawlstars">
                 <div class="game-card-face">
                     <div class="game-icon-container">
-                        <img src="/static/images/catalog/brawl-avatar.png" loading="lazy" decoding="async" alt="">
+                        <img data-cover="/static/images/catalog/brawl-avatar.png" loading="lazy" decoding="async" alt="">
                     </div>
                     <div class="game-name">Brawl Stars</div>
                 </div>
             </a>
-            <a class="game-card game-love-and-deepspace" href="/love-and-deepspace" data-aliases="ладс лдс lads lnds lds love deepspace лав энд дипспейс лав анд дипспейс любовь и глубокий космос">
+            <a class="game-card game-love-and-deepspace" href="/love-and-deepspace" data-method="uid" data-aliases="лавка ладс лдс lads lnds lds love deepspace лав энд дипспейс лав анд дипспейс любовь и глубокий космос">
                 <div class="game-card-face">
                     <div class="game-icon-container">
-                        <img src="/static/images/catalog/love-avatar.webp" loading="lazy" decoding="async" alt="">
+                        <img data-cover="/static/images/catalog/love-avatar.webp" loading="lazy" decoding="async" alt="">
                     </div>
                     <div class="game-name">Love and Deepspace</div>
+                </div>
+            </a>
+            <a class="game-card game-afk-journey" href="/afk-journey" data-method="uid" data-aliases="афк джорни афк путешествие афк джорней">
+                <div class="game-card-face">
+                    <div class="game-icon-container">
+                        <img data-cover="/static/images/catalog/afk-journey-avatar.webp" width="400" height="400" loading="lazy" decoding="async" alt="">
+                    </div>
+                    <div class="game-name">AFK Journey</div>
+                </div>
+            </a>
+            <a class="game-card game-aniimo" href="/aniimo" data-method="uid" data-aliases="анимо аниимо animo">
+                <div class="game-card-face">
+                    <div class="game-icon-container">
+                        <img data-cover="/static/images/catalog/aniimo-avatar.webp" width="400" height="400" loading="lazy" decoding="async" alt="">
+                    </div>
+                    <div class="game-name">Aniimo</div>
+                </div>
+            </a>
+            <a class="game-card game-arena-breakout" href="/arena-breakout" data-method="uid" data-aliases="арена брейкаут арена брейк аут">
+                <div class="game-card-face">
+                    <div class="game-icon-container">
+                        <img data-cover="/static/images/catalog/arena-breakout-avatar.webp" width="400" height="400" loading="lazy" decoding="async" alt="">
+                    </div>
+                    <div class="game-name">Arena Breakout</div>
+                </div>
+            </a>
+            <a class="game-card game-blood-strike" href="/blood-strike" data-method="uid" data-aliases="блад страйк блуд страйк">
+                <div class="game-card-face">
+                    <div class="game-icon-container">
+                        <img data-cover="/static/images/catalog/blood-strike-avatar.webp" width="400" height="400" loading="lazy" decoding="async" alt="">
+                    </div>
+                    <div class="game-name">Blood Strike</div>
+                </div>
+            </a>
+            <a class="game-card game-delta-force" href="/delta-force" data-method="uid" data-aliases="дельта форс дф">
+                <div class="game-card-face">
+                    <div class="game-icon-container">
+                        <img data-cover="/static/images/catalog/delta-force-avatar.webp" width="400" height="400" loading="lazy" decoding="async" alt="">
+                    </div>
+                    <div class="game-name">Delta Force</div>
+                </div>
+            </a>
+            <a class="game-card game-farlight-84" href="/farlight-84" data-method="uid" data-aliases="фарлайт 84 фарлайт fl84 фарлайт84">
+                <div class="game-card-face">
+                    <div class="game-icon-container">
+                        <img data-cover="/static/images/catalog/farlight-84-avatar.webp" width="400" height="400" loading="lazy" decoding="async" alt="">
+                    </div>
+                    <div class="game-name">Farlight 84</div>
+                </div>
+            </a>
+            <a class="game-card game-honor-of-kings" href="/honor-of-kings" data-method="uid" data-aliases="hok хок хонор оф кингс">
+                <div class="game-card-face">
+                    <div class="game-icon-container">
+                        <img data-cover="/static/images/catalog/honor-of-kings-avatar.webp" width="400" height="400" loading="lazy" decoding="async" alt="">
+                    </div>
+                    <div class="game-name">Honor of Kings</div>
+                </div>
+            </a>
+            <a class="game-card game-identity-v" href="/identity-v" data-method="uid" data-aliases="idv айденти ви айденти 5 идентити identity 5 identityv айдентити в айдентити 5 идентити 5">
+                <div class="game-card-face">
+                    <div class="game-icon-container">
+                        <img data-cover="/static/images/catalog/identity-v-avatar.webp" width="400" height="400" loading="lazy" decoding="async" alt="">
+                    </div>
+                    <div class="game-name">Identity V</div>
+                </div>
+            </a>
+            <a class="game-card game-light-and-night" href="/light-and-night" data-method="uid" data-aliases="лайт энд найт lan свет и ночь лайт найт">
+                <div class="game-card-face">
+                    <div class="game-icon-container">
+                        <img data-cover="/static/images/catalog/light-and-night-avatar.webp" width="400" height="400" loading="lazy" decoding="async" alt="">
+                    </div>
+                    <div class="game-name">Light and Night</div>
+                </div>
+            </a>
+            <a class="game-card game-marvel-rivals" href="/marvel-rivals" data-method="uid" data-aliases="марвел райвалс марвел ривалс марвел райвалз марвел райвелс">
+                <div class="game-card-face">
+                    <div class="game-icon-container">
+                        <img data-cover="/static/images/catalog/marvel-rivals-avatar.webp" width="400" height="400" loading="lazy" decoding="async" alt="">
+                    </div>
+                    <div class="game-name">Marvel Rivals</div>
+                </div>
+            </a>
+            <a class="game-card game-mobile-legends" href="/mobile-legends" data-method="uid" data-aliases="млбб mlbb мобайл легендс мобильные легенды мобла млбб мобайл легендс банг банг mlbb">
+                <div class="game-card-face">
+                    <div class="game-icon-container">
+                        <img data-cover="/static/images/catalog/mobile-legends-avatar.webp" width="400" height="400" loading="lazy" decoding="async" alt="">
+                    </div>
+                    <div class="game-name">Mobile Legends</div>
+                </div>
+            </a>
+            <a class="game-card game-new-state-mobile" href="/new-state-mobile" data-method="uid" data-aliases="pubg new state пабг нью стейт нью стейт мобайл">
+                <div class="game-card-face">
+                    <div class="game-icon-container">
+                        <img data-cover="/static/images/catalog/new-state-mobile-avatar.webp" width="400" height="400" loading="lazy" decoding="async" alt="">
+                    </div>
+                    <div class="game-name">NEW STATE Mobile</div>
+                </div>
+            </a>
+            <a class="game-card game-pubg-mobile" href="/pubg-mobile" data-method="uid" data-aliases="пабг мобайл пубг пабджи пабг pubgm пабг пубг пабг мобайл пабг мобайл ру пубг мобайл pubgm">
+                <div class="game-card-face">
+                    <div class="game-icon-container">
+                        <img data-cover="/static/images/catalog/pubg-mobile-avatar.webp" width="400" height="400" loading="lazy" decoding="async" alt="">
+                    </div>
+                    <div class="game-name">PUBG Mobile</div>
+                </div>
+            </a>
+            <a class="game-card game-silver-and-blood" href="/silver-and-blood" data-method="uid" data-aliases="сильвер энд блад серебро и кровь">
+                <div class="game-card-face">
+                    <div class="game-icon-container">
+                        <img data-cover="/static/images/catalog/silver-and-blood-avatar.webp" width="400" height="400" loading="lazy" decoding="async" alt="">
+                    </div>
+                    <div class="game-name">Silver and Blood</div>
+                </div>
+            </a>
+            <a class="game-card game-state-of-survival" href="/state-of-survival" data-method="uid" data-aliases="стейт оф сурвайвал sos">
+                <div class="game-card-face">
+                    <div class="game-icon-container">
+                        <img data-cover="/static/images/catalog/state-of-survival-avatar.webp" width="400" height="400" loading="lazy" decoding="async" alt="">
+                    </div>
+                    <div class="game-name">State of Survival</div>
+                </div>
+            </a>
+            <a class="game-card game-where-winds-meet" href="/where-winds-meet" data-method="uid" data-aliases="wwm вер виндс мит где встречаются ветры ввм вэр виндс мит">
+                <div class="game-card-face">
+                    <div class="game-icon-container">
+                        <img data-cover="/static/images/catalog/where-winds-meet-avatar.webp" width="400" height="400" loading="lazy" decoding="async" alt="">
+                    </div>
+                    <div class="game-name">Where Winds Meet</div>
+                </div>
+            </a>
+            <a class="game-card game-zepeto" href="/zepeto" data-method="uid" data-aliases="зепето зэпэто">
+                <div class="game-card-face">
+                    <div class="game-icon-container">
+                        <img data-cover="/static/images/catalog/zepeto-avatar.webp" width="400" height="400" loading="lazy" decoding="async" alt="">
+                    </div>
+                    <div class="game-name">ZEPETO</div>
                 </div>
             </a>
             <a class="game-suggest" href="https://t.me/donate_oper" target="_blank" rel="noopener noreferrer" hidden>
@@ -495,6 +635,11 @@
                 <strong>Нет вашей игры?</strong>
                 <span>Предложить в Telegram ↗</span>
             </a>
+            </div>
+            <button type="button" id="games-collapse" aria-controls="game-list" hidden>Свернуть игры <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 10 5-5 5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <div id="game-search-other" hidden>
+                <span></span>
+                <button type="button">Искать во всех играх</button>
             </div>
             <div id="game-search-empty" hidden>
                 <svg class="game-letter" viewBox="0 0 100 80" aria-hidden="true"><use href="#game-letter-icon"/></svg>
@@ -555,7 +700,7 @@
 
     <script>renderFooter();</script>
 
-    <script src="main.js?v=20261228-games"></script>
+    <script src="main.js?v=20261230-uid"></script>
     <script>
         // Ищем во всём каталоге. Без JavaScript остаются доступны все ссылки.
         (() => {
@@ -566,17 +711,26 @@
             const empty = document.getElementById('game-search-empty');
             const suggest = grid.querySelector('.game-suggest');
             const status = grid.querySelector('.game-status');
-            const featured = 4;
+            const filters = [...grid.querySelectorAll('[data-filter]')];
+            const lower = document.getElementById('games-collapse');
+            const other = document.getElementById('game-search-other');
+            const quiet = matchMedia('(prefers-reduced-motion: reduce)');
+            const animated = () => !quiet.matches && !document.body.classList.contains('low-end-mode')
+                && !navigator.connection?.saveData && !!grid.animate;
             const normalize = value => value.toLowerCase().replace(/ё/g, 'е')
                 .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
             const games = Array.from(grid.querySelectorAll('a.game-card'), card => {
                 const title = normalize(card.querySelector('.game-name').textContent);
                 const aliases = normalize(card.dataset.aliases || '');
-                return {card, words: title + ' ' + aliases, compact: title.replaceAll(' ', '')};
+                const methods = (card.dataset.method || 'login').split(' ');
+                return {card, methods, words: title + ' ' + aliases, compact: title.replaceAll(' ', '')};
             });
             let expanded = false;
             let singleMatch = null;
-            toggle.querySelector('b').textContent = games.length;
+            let filter = '';
+            const featured = 4;
+            const running = new Map();
+            const amount = (button, number) => { button.querySelector('b').textContent = number; };
 
             function matchingGames(query) {
                 if (!query) return [];
@@ -590,37 +744,109 @@
                 const [from, to] = /[а-я]/.test(text) ? [russian, latin] : [latin, russian];
                 return Array.from(text, ch => to[from.indexOf(ch)] || ch).join('');
             }
-            function renderGames() {
+            function renderGames(transition = false) {
                 const raw = input.value.trim().toLowerCase();
                 const searching = raw.length > 0;
-                let matches = searching ? matchingGames(normalize(raw)) : expanded ? games : games.slice(0, featured);
-                if (searching && raw.length >= 3 && !matches.length) {
-                    matches = matchingGames(normalize(switchLayout(raw)));
+                let found = searching ? matchingGames(normalize(raw)) : games;
+                if (searching && raw.length >= 3 && !found.length) {
+                    found = matchingGames(normalize(switchLayout(raw)));
                 }
+                const active = filter || expanded || searching;
+                const matches = filter ? found.filter(g => g.methods.includes(filter))
+                    : active ? found : games.slice(0, featured);
                 const visible = new Set(matches);
-                games.forEach(game => { game.card.hidden = !visible.has(game); });
-                const count = matches.length;
-                singleMatch = searching && count === 1 ? matches[0].card : null;
+                const motion = transition && animated();
+                const before = new Map();
+                if (motion) {
+                    for (const {card} of matches) {
+                        if (!card.hidden) before.set(card, card.getBoundingClientRect());
+                    }
+                }
+                for (const animation of running.values()) animation.cancel();
+                running.clear();
+                games.forEach(game => {
+                    game.card.hidden = !visible.has(game);
+                    if (!game.card.hidden) {
+                        const img = game.card.querySelector('img[data-cover]');
+                        if (img) {
+                            img.src = img.dataset.cover;
+                            img.removeAttribute('data-cover');
+                        }
+                    }
+                    if (game.methods.length > 1) game.card.setAttribute('href', game.card.pathname + (filter ? '?method=' + filter : ''));
+                });
+                singleMatch = searching && matches.length === 1 ? matches[0].card : null;
                 grid.classList.toggle('is-searching', searching);
-                grid.classList.toggle('is-expanded', expanded && !searching);
-                toggle.hidden = searching || games.length <= featured;
-                toggle.setAttribute('aria-expanded', String(expanded));
-                toggle.querySelector('span').textContent = expanded ? 'Свернуть' : 'Все игры';
+                grid.classList.toggle('is-expanded', !!active);
+                const canFold = !searching && !filter && expanded;
+                toggle.setAttribute('aria-expanded', String(canFold));
+                toggle.querySelector('span').textContent = canFold ? 'Свернуть' : searching ? 'Все' : 'Все игры';
+                toggle.classList.toggle('selected', !filter);
+                amount(toggle, found.length);
+                filters.forEach(btn => {
+                    const method = btn.dataset.filter;
+                    btn.setAttribute('aria-pressed', String(method === filter));
+                    amount(btn, found.filter(g => g.methods.includes(method)).length);
+                });
                 clear.hidden = !searching;
-                empty.hidden = count !== 0;
-                suggest.hidden = searching || !expanded;
-                status.textContent = count ? 'Показано игр ' + count + ' из ' + games.length : 'Игра не найдена. Можно предложить её в Telegram.';
+                empty.hidden = !!found.length;
+                other.hidden = !found.length || !!matches.length;
+                if (!other.hidden) other.querySelector('span').textContent = filter === 'uid'
+                    ? 'Эта игра доступна только по входу.' : 'Эта игра доступна только по UID.';
+                suggest.hidden = searching || !active;
+                lower.hidden = searching || !active;
+                status.textContent = matches.length ? 'Показано игр ' + matches.length + ' из ' + games.length
+                    : !other.hidden ? other.textContent : 'Игра не найдена. Можно предложить её в Telegram.';
+                if (!motion) return;
+                // Measure the new layout once, animate only what moved or appeared near the viewport.
+                const positions = matches.map(({card}) => [card, card.getBoundingClientRect()]);
+                let count = 0;
+                for (const [card, rect] of positions) {
+                    if (rect.top > innerHeight + 240 || rect.bottom < -60) continue;
+                    const old = before.get(card);
+                    const dx = old ? old.left - rect.left : 0;
+                    const dy = old ? old.top - rect.top : 0;
+                    if (old && Math.abs(dx) + Math.abs(dy) < 1) continue;
+                    const slide = old && Math.abs(dy) < 260 && Math.abs(dx) < 320;
+                    const start = slide ? {transform:'translate(' + dx + 'px,' + dy + 'px)'}
+                        : {opacity:0,transform:'translateY(17px) scale(.96)'};
+                    const animation = card.animate([start, {opacity:1,transform:'none'}], {
+                        duration:searching ? 215 : 345, easing:'cubic-bezier(.2,.8,.24,1)', fill:'backwards',
+                        delay:searching || slide ? 0 : Math.min(count++ * 35, 155)
+                    });
+                    running.set(card, animation);
+                    animation.onfinish = () => { if (running.get(card) === animation) running.delete(card); };
+                }
             }
             function clearSearch() {
                 input.value = '';
-                renderGames();
+                renderGames(true);
                 input.focus({preventScroll:true});
             }
             toggle.addEventListener('click', () => {
-                expanded = !expanded;
-                renderGames();
+                if (!input.value.trim()) expanded = !!filter || !expanded;
+                filter = '';
+                renderGames(true);
             });
-            input.addEventListener('input', renderGames);
+            for (const btn of filters) {
+                btn.addEventListener('click', () => {
+                    filter = filter === btn.dataset.filter ? '' : btn.dataset.filter;
+                    renderGames(true);
+                });
+            }
+            other.querySelector('button').addEventListener('click', () => {
+                filter = '';
+                renderGames(true);
+                input.focus({preventScroll:true});
+            });
+            lower.addEventListener('click', () => {
+                expanded = false;
+                filter = '';
+                renderGames();
+                toggle.focus({preventScroll:true});
+                grid.scrollIntoView({block:'start', behavior:animated() ? 'smooth' : 'instant'});
+            });
+            input.addEventListener('input', () => renderGames(true));
             input.addEventListener('keydown', event => {
                 if (event.isComposing) return;
                 if (event.key === 'Escape' && input.value) {
@@ -632,8 +858,10 @@
                 }
             });
             clear.addEventListener('click', clearSearch);
-            window.addEventListener('pageshow', renderGames);
+            window.addEventListener('pageshow', () => renderGames());
             renderGames();
+
+
             grid.querySelector('.game-finder').hidden = false;
         })();
 
@@ -655,13 +883,27 @@
                 d.onclick = () => { idx = i; render(); reset(); };
                 dotsBox.appendChild(d);
             }
-            function startProgress() {
-                if (!prog) return;
-                prog.style.transition = 'none';
-                prog.style.width = '0%';
-                void prog.offsetWidth; // перезапуск анимации
-                prog.style.transition = 'width ' + DURATION + 'ms linear';
-                prog.style.width = '100%';
+            const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+            let visible = true;
+            const canPlay = () => visible && !document.hidden && !reduced.matches && !navigator.connection?.saveData;
+            function reset() {
+                clearTimeout(timer);
+                prog.getAnimations?.().forEach(a => a.cancel());
+                if (!canPlay()) return;
+                prog.animate?.([{transform:'scaleX(0)'}, {transform:'scaleX(1)'}], {duration:DURATION,fill:'forwards'});
+                timer = setTimeout(() => {
+                    if (track.contains(document.activeElement)) reset();
+                    else window.heroMove(1);
+                }, DURATION);
+            }
+            document.addEventListener('visibilitychange', reset);
+            reduced.addEventListener?.('change', reset);
+            if ('IntersectionObserver' in window) {
+                new IntersectionObserver(([entry]) => {
+                    if (visible === entry.isIntersecting) return;
+                    visible = entry.isIntersecting;
+                    reset();
+                }).observe(track.parentElement);
             }
             function render() {
                 track.style.transform = `translateX(-${idx * 100}%)`;
@@ -670,15 +912,8 @@
                     d.setAttribute('aria-current', String(i === idx));
                     track.children[i].inert = i !== idx;
                 });
-                startProgress();
             }
             window.heroMove = (dir) => { idx = (idx + dir + total) % total; render(); reset(); };
-            function reset() {
-                clearInterval(timer);
-                timer = setInterval(() => {
-                    if (!track.contains(document.activeElement)) window.heroMove(1);
-                }, DURATION);
-            }
             render(); reset();
         })();
 
@@ -723,7 +958,7 @@
             }, {rootMargin: '0px 0px -7% 0px'});
 
             const targets = document.querySelectorAll(
-                '.game-card, .stat-cell, .section-title, .home-reviews-sub, .how-card'
+                '.stat-cell, .section-title, .home-reviews-sub, .how-card'
             );
             for (const block of targets) {
                 if (block.getBoundingClientRect().top < innerHeight) continue;
@@ -755,32 +990,36 @@
                 const link = event.target.closest('a.game-card');
                 if (!link || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || matchMedia('(prefers-reduced-motion: reduce)').matches || typeof goToPage !== 'function') return;
                 event.preventDefault();
-                goToPage(link.pathname);
+                goToPage(link.pathname + link.search);
             });
             const tiltAllowed = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
-            for (const card of grid.querySelectorAll('.game-card')) {
-                let frame = 0, x, y;
-                card.addEventListener('pointermove', event => {
-                    if (event.pointerType !== 'mouse' || !tiltAllowed.matches || document.body.classList.contains('low-end-mode')) return;
-                    x = event.clientX;
-                    y = event.clientY;
-                    if (frame) return;
-                    frame = requestAnimationFrame(() => {
-                        frame = 0;
-                        const bounds = card.getBoundingClientRect();
-                        card.style.setProperty('--tilt-x', ((.5 - (y - bounds.top) / bounds.height) * 10) + 'deg');
-                        card.style.setProperty('--tilt-y', (((x - bounds.left) / bounds.width - .5) * 10) + 'deg');
-                    });
-                });
-                function resetTilt() {
-                    cancelAnimationFrame(frame);
-                    frame = 0;
-                    card.style.removeProperty('--tilt-x');
-                    card.style.removeProperty('--tilt-y');
-                }
-                card.addEventListener('pointerleave', resetTilt);
-                card.addEventListener('pointercancel', resetTilt);
+            let frame = 0, x, y, active;
+            function resetTilt() {
+                cancelAnimationFrame(frame);
+                frame = 0;
+                active?.style.removeProperty('--tilt-x');
+                active?.style.removeProperty('--tilt-y');
+                active = null;
             }
+            grid.addEventListener('pointermove', event => {
+                if (event.pointerType !== 'mouse' || !tiltAllowed.matches || document.body.classList.contains('low-end-mode')) return;
+                const card = event.target.closest('.game-card');
+                if (active !== card) resetTilt();
+                if (!card) return;
+                active = card;
+                x = event.clientX;
+                y = event.clientY;
+                if (frame) return;
+                frame = requestAnimationFrame(() => {
+                    frame = 0;
+                    const bounds = card.getBoundingClientRect();
+                    if (!bounds.width || !bounds.height) return resetTilt();
+                    card.style.setProperty('--tilt-x', ((.5 - (y - bounds.top) / bounds.height) * 9) + 'deg');
+                    card.style.setProperty('--tilt-y', (((x - bounds.left) / bounds.width - .5) * 9) + 'deg');
+                });
+            });
+            grid.addEventListener('pointerleave', resetTilt);
+            grid.addEventListener('pointercancel', resetTilt);
         })();
 
         // Свернуть/развернуть отзывы на главной (с плавной анимацией высоты)

@@ -23,9 +23,10 @@
     <link rel="preload" href="/static/fonts/roboto-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="styles.css?v=20261214-rose">
     <link rel="stylesheet" href="game-styles.css?v=20261214-rose">
+    <link rel="stylesheet" href="/uid.css?v=20261230-uid">
     <script src="components.js?v=20261214-snow"></script>
 </head>
-<body>
+<body data-catalog-game="Wuthering Waves">
 
     <script>renderHeader(true);</script>
 
@@ -35,7 +36,7 @@
                 <img data-shop-src="images/wuwa.webp" alt="Wuthering Waves">
                 <div>
                     <h1>Wuthering Waves</h1>
-                    <p class="game-intro-full" style="color: #d8c3e0; margin: 5px 0 0 0;">Пополнение Wuthering Waves по выгодным ценам с сохранением всех игровых бонусов: первое пополнение приходит <b style="color:#fff;">×2</b>, акции и подарки тоже работают — всё как в самой игре. Быстро и безопасно 🌸</p>
+                    <p class="game-intro-full" style="color:#d8c3e0; margin:5px 0 0">По UID можно купить луниты и подписку. Боевой пропуск и наборы доступны по входу.</p>
                     <p class="game-intro-short">Луниты, подписка и боевой пропуск.</p>
                 </div>
             </div>
@@ -112,7 +113,7 @@
                     <div class="input-row" data-checkout-fields>
                         <div class="input-field">
                             <label for="uid-input">Ваш UID</label>
-                            <input type="text" id="uid-input" maxlength="12" placeholder="Ваш UID" oninput="fetchNickname(this.value, 'wuwa')">
+                            <input type="text" id="uid-input" inputmode="numeric" autocomplete="off" placeholder="Вставьте User ID">
                             <div id="uid-result" style="font-size: 11px; margin-top: 4px; font-weight: bold; display: none;"></div>
                         </div>
 
@@ -146,9 +147,9 @@
     </button>
 
     <script>renderFooter();</script>
-    <script src="main.js?v=20261228-games"></script>
-    <script src="game-catalog.js?v=20261228-games"></script>
-    <script src="checkout-form.js?v=20261214-rose"></script>
+    <script src="main.js?v=20261230-uid"></script>
+    <script src="game-catalog.js?v=20261230-uid"></script>
+    <script src="checkout-form.js?v=20261230-uid"></script>
 
     <script>
         // --- ЛОГИКА КОНКРЕТНО ЭТОЙ ИГРЫ (Корзина) ---
@@ -177,6 +178,7 @@
             if (n.includes('3280 lunites')) return imgIcon('wuwa_3280.webp', '🌙');
             if (n.includes('1980 lunites')) return imgIcon('wuwa_1980.webp', '🌙');
             if (n.includes('980 lunites')) return imgIcon('wuwa_980.webp', '🌙');
+            if (n.includes('60 lunites')) return '<span class="lunite-60" aria-hidden="true"></span>';
             if (n.includes('300 lunites')) return imgIcon('wuwa_300.webp', '🌙');
             if (n.includes('connoisseur')) return imgIcon('wuwa_bp_premium.webp', '🌟');
             if (n.includes('insider')) return imgIcon('wuwa_bp_regular.webp', '📜');
@@ -199,22 +201,6 @@
             renderGroupedProducts('products-grid', serverPrices, currentMethod, 'Wuthering Waves', getIcon, itemLabel);
         }
 
-        let uidTimeout;
-        async function fetchNickname(uid, game) {
-            const resultDiv = document.getElementById('uid-result');
-            if (uid.length < 9) { resultDiv.style.display = 'none'; return; }
-            resultDiv.style.display = 'block'; resultDiv.style.color = '#d8c3e0'; resultDiv.innerText = '⏳ Ищем...';
-            clearTimeout(uidTimeout);
-            uidTimeout = setTimeout(async () => {
-                try {
-                    const response = await fetch(`/api/check_uid/${game}/${uid}`);
-                    const data = await response.json();
-                    if (data.nickname) { resultDiv.style.color = '#4dff88'; resultDiv.innerText = `✅ Аккаунт: ${data.nickname}`; }
-                    else { throw new Error(); }
-                } catch { resultDiv.style.color = '#ff4d4d'; resultDiv.innerText = '❌ Не найден'; }
-            }, 800);
-        }
-
         async function checkout() {
             if (checkoutBusy) return;
             if (Object.keys(cart).length === 0) { alert("Ваша корзина пуста! Добавьте хотя бы один товар."); return; }
@@ -232,7 +218,7 @@
             const accountId = emailUser.id || '';
             const myCode = tgId ? ('t' + tgId) : (accountId ? ('e' + accountId) : '');
             const useBalance = true; // скидка применяется автоматически
-            const gameName = document.querySelector('.game-header h1').innerText;
+            const gameName = GAME_NAME;
 
             const totalSum = Number(document.getElementById('checkout-total-price').dataset.val);
             

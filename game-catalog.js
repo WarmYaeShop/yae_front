@@ -37,7 +37,16 @@ function saveMethodCart() {
     } catch {}
 }
 
+// A pass upgrade requires a pass already owned before this order.
+function passUpgradeConflict(name, items) {
+    if (typeof CATALOG_UPGRADE === 'undefined' || currentMethod !== 'login') return false;
+    const upgrade = CATALOG_UPGRADE;
+    if (name === upgrade.name) return !!(items[upgrade.base] || items[upgrade.full]);
+    return (name === upgrade.base || name === upgrade.full) && !!items[upgrade.name];
+}
+
 function quantityLimit(name) {
+    if (typeof CATALOG_UPGRADE !== 'undefined' && name === CATALOG_UPGRADE.name) return 1;
     if (currentMethod === 'uid') {
         const limit = Number(PRODUCT_META[GAME_NAME]?.[name]?.limit);
         if (Number.isSafeInteger(limit) && limit > 0) return Math.min(limit, 999);
@@ -52,10 +61,16 @@ function uidOnlyGame() {
 
 function availableItems(items) {
     const prices = serverPrices[currentMethod] || {};
-    return Object.fromEntries(Object.entries(items || {}).filter(([name, qty]) =>
+    const available = Object.fromEntries(Object.entries(items || {}).filter(([name, qty]) =>
         Object.hasOwn(prices, name) && Number(prices[name]) > 0 &&
         Number.isSafeInteger(qty) && qty > 0
     ).map(([name, qty]) => [name, Math.min(qty, quantityLimit(name))]));
+    if (typeof CATALOG_UPGRADE !== 'undefined' && available[CATALOG_UPGRADE.name] &&
+        passUpgradeConflict(CATALOG_UPGRADE.name, available)) {
+        delete available[CATALOG_UPGRADE.name];
+        toast('Убрали улучшение из корзины. Оно доступно, только если «Летопись» уже куплена.', 'info');
+    }
+    return available;
 }
 
 function switchMethod(method) {
@@ -156,6 +171,9 @@ function loadCatalogDetails() {
         // The shop removed the leading emoji from this product after its art was assigned.
         if (GAME_NAME === 'Genshin Impact' && files['💠 Все паки кристаллов']) {
             files['Все паки кристаллов'] ??= files['💠 Все паки кристаллов'];
+        }
+        if (typeof CATALOG_UPGRADE !== 'undefined' && files[CATALOG_UPGRADE.full]) {
+            files[CATALOG_UPGRADE.name] ??= files[CATALOG_UPGRADE.full];
         }
         const iconFor = productIcon(GAME_NAME, getIcon);
         for (const card of document.querySelectorAll('#products-grid .product-card')) {
@@ -259,6 +277,10 @@ function flyToCart(button) {
 }
 
 function addToCart(event, productName) {
+    if (passUpgradeConflict(productName, cart)) {
+        toast('Выберите либо пропуск, либо улучшение уже купленной «Летописи».', 'info');
+        return;
+    }
     if (currentMethod === 'uid' && Object.values(cart).reduce((sum, qty) => sum + qty, 0) >= 999) {
         toast('В один заказ по UID можно добавить до 999 товаров.', 'info');
         return;
@@ -290,8 +312,9 @@ function syncCatalogButtons() {
         card.classList.toggle('in-cart', qty > 0);
         card.querySelector('.card-count').textContent = qty || '';
         plus.textContent = qty ? '+' : 'В корзину';
-        if (Number.isFinite(quantityLimit(name))) {
-            plus.setAttribute('aria-disabled', String(qty >= quantityLimit(name)));
+        const limit = quantityLimit(name);
+        if (Number.isFinite(limit) || typeof CATALOG_UPGRADE !== 'undefined') {
+            plus.setAttribute('aria-disabled', String(qty >= limit || passUpgradeConflict(name, cart)));
         }
         const label = productDisplayName(name);
         plus.setAttribute('aria-label', (qty ? 'Добавить ещё один' : 'В корзину') + ' · ' + label);

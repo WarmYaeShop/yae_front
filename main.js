@@ -1615,7 +1615,9 @@ function searchProducts(query) {
         return;
     }
     // Ищем по ВСЕМ доступным товарам, независимо от выбранной категории
-    const items = ctx.allNow.filter(n => productDisplayName(n).toLowerCase().includes(q) || n.toLowerCase().includes(q));
+    const upgrade = typeof CATALOG_UPGRADE === 'undefined' ? null : CATALOG_UPGRADE;
+    const items = ctx.allNow.filter(n => productDisplayName(n).toLowerCase().includes(q) ||
+        n.toLowerCase().includes(q) || (n === upgrade?.name && upgrade.keywords.includes(q)));
     grid.innerHTML = items.length
         ? items.map(n => productCardHTML(n, ctx.cur[n], ctx.getIcon(n), ctx.nameDecorator, ctx.discounts)).join('')
         : `<div class="cat-unavailable">😔 Ничего не нашлось по запросу «${_escHtml(q)}»</div>`;

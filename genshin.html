@@ -23,6 +23,31 @@
     <link rel="preload" href="/static/fonts/roboto-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="styles.css?v=20261214-rose">
     <link rel="stylesheet" href="game-styles.css?v=20261214-rose">
+    <style>
+        .astral-note {
+            display: block; max-width: 20ch; margin: 5px auto 0;
+            font-size: 12px; line-height: 1.3; font-weight: 400;
+            text-wrap: balance; color: #e6bed5;
+        }
+        .product-card:has(.astral-note):not(.in-cart) {
+            background: radial-gradient(ellipse at 50% 0, #71395466, transparent 70%),
+                        linear-gradient(145deg, #211827, #15111c) padding-box,
+                        linear-gradient(145deg, #d384a9, #513351 72%) border-box;
+        }
+        .product-info-top:has(.astral-note) .product-icon {
+            position: relative; width: fit-content; margin-inline: auto;
+        }
+        .product-info-top:has(.astral-note) .product-icon::after {
+            content: ''; position: absolute; right: 2%; bottom: 10%;
+            width: clamp(20px, 5vw, 26px); aspect-ratio: 1; border-radius: 50%;
+            box-shadow: 0 0 0 2px #321d32, 0 3px 8px #170e1ba8;
+            background: #ffb1d2 center/70% no-repeat
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4 10l6-6 6 6M4 16l6-6 6 6' stroke='%23532342' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E");
+        }
+        .buy-btn[aria-disabled=true], .qty-btn[aria-disabled=true] {
+            opacity: .5; cursor: not-allowed;
+        }
+    </style>
     <script src="components.js?v=20261214-snow"></script>
 </head>
 <body data-weather="snow">
@@ -159,8 +184,8 @@
     </button>
 
     <script>renderFooter();</script>
-    <script src="main.js?v=20261230-uid"></script>
-    <script src="game-catalog.js?v=20261230-uid"></script>
+    <script src="main.js?v=20261230-epic"></script>
+    <script src="game-catalog.js?v=20261230-epic"></script>
     <script src="checkout-form.js?v=20261230-uid"></script>
 
     <script>
@@ -171,6 +196,12 @@
         let serverPrices = { "login": {}, "uid": {} };
         let cart = {};
         const GAME_NAME = 'Genshin Impact';
+        const CATALOG_UPGRADE = {
+            name: 'Летопись → Эпос',
+            base: '🔵 БП Обычный (Летопись)',
+            full: '🔵 Бп Хор (Эпос)',
+            keywords: 'бп хор улучшение боевого пропуска повышение апгрейд доплата летопись эпос'
+        };
 
         function switchContact(method) {
             currentContact = method;
@@ -202,7 +233,7 @@
             if (n.includes('980 гранул')) return imgIcon('granule_980.webp', '980');
             if (n.includes('300 гранул')) return imgIcon('granule_300.webp', '300');
             if (n.includes('лун')) return imgIcon('blessingmoon.webp', 'Луна');
-            if (n.includes('хор')) return imgIcon('bp_premium.webp', 'БП+');
+            if (name === CATALOG_UPGRADE.name || n.includes('хор')) return imgIcon('bp_premium.webp', 'БП+');
             if (n.includes('гимн') || n.includes('бп')) return imgIcon('bp_regular.webp', 'БП');
             if (n.includes('е лань') || n.includes('банкет')) return imgIcon('gen_skin.webp', '👗');
             if (n.includes('карточка') && n.includes('питомец')) return imgIcon('gen_card_pet.webp', '🎴');
@@ -217,10 +248,21 @@
             "💠 6480 кристаллов": 15
         };
 
-        function itemLabel(name) { return productLabelHTML('Genshin Impact', name); }
+        function itemLabel(name) {
+            if (name === CATALOG_UPGRADE.name) {
+                return '<span class="product-label-icon label-epic" aria-hidden="true"></span>&nbsp;' + _escHtml(name);
+            }
+            return productLabelHTML(GAME_NAME, name);
+        }
+
+        function cardLabel(name) {
+            return name === CATALOG_UPGRADE.name
+                ? itemLabel(name) + '<small class="astral-note">Нужна «Летопись» этого сезона</small>'
+                : itemLabel(name);
+        }
 
         function renderProducts() {
-            renderGroupedProducts('products-grid', serverPrices, currentMethod, 'Genshin Impact', getIcon, itemLabel, DISCOUNTS);
+            renderGroupedProducts('products-grid', serverPrices, currentMethod, GAME_NAME, getIcon, cardLabel, DISCOUNTS);
         }
 
         let uidTimeout;

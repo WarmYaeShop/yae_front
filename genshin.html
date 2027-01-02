@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#14101d">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <meta name="description" content="Донат в Genshin Impact — кристаллы сотворения, Благословение Луны, БП, гранулы. Быстро по UID или по входу на Yae Shop.">
+    <meta name="description" content="Пополнение Genshin Impact по входу на Yae Shop. Кристаллы сотворения, Благословение Луны, боевой пропуск и гранулы.">
     <title>Genshin Impact — Yae Shop</title>
     <!-- Анти-мигание: пока styles.css не применился, служебные слои скрыты.
          Без этого боковое меню и модалки на секунду видны «голым» списком. -->
@@ -23,6 +23,7 @@
     <link rel="preload" href="/static/fonts/roboto-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="styles.css?v=20261214-rose">
     <link rel="stylesheet" href="game-styles.css?v=20261214-rose">
+    <link rel="stylesheet" href="genshin-value.css?v=20270101">
     <style>
         .astral-note {
             display: block; max-width: 20ch; margin: 5px auto 0;
@@ -60,7 +61,7 @@
                 <img data-shop-src="images/Genshin_Impact.webp" alt="Genshin Impact">
                 <div>
                     <h1>Genshin Impact</h1>
-                    <p class="game-intro-full" style="color: #d8c3e0; margin: 5px 0 0 0;">Пополнение по выгодным ценам с сохранением всех игровых бонусов: первое пополнение приходит <b style="color:#fff;">×2</b>, акции и подарки тоже работают — всё как в самой игре. Быстро и безопасно 🌸</p>
+                    <p class="game-intro-full" style="color: #d8c3e0; margin: 5px 0 0 0;">Если в игре на паке ещё есть бонус <b style="color:#fff;">×2</b>, вы получите его и при пополнении через нас 🌸</p>
                     <p class="game-intro-short">Кристаллы, Луна и боевой пропуск.</p>
                 </div>
             </div>
@@ -71,6 +72,34 @@
                 <button class="method-btn active" id="btn-login" onclick="switchMethod('login')"><svg class="ic ic-in" aria-hidden="true"><use href="#ic-key"></use></svg><span>По входу<small>Данные аккаунта</small></span></button>
                 <button class="method-btn" id="btn-uid" onclick="switchMethod('uid')"><svg class="ic ic-in" aria-hidden="true"><use href="#ic-bolt"></use></svg><span>По UID<small id="uid-availability">ID и сервер</small></span></button>
             </div>
+
+            <section id="genshin-offers" hidden aria-label="Пополнение со входом в аккаунт">
+                <div class="gv-options">
+                    <button id="gv-regular" type="button" aria-pressed="true">
+                        <svg class="ic" aria-hidden="true"><use href="#ic-key"></use></svg>
+                        <span>Обычный способ<small>По входу, без минимума</small></span>
+                    </button>
+                    <button id="gv-value" type="button" aria-pressed="false" aria-controls="gv-terms">
+                        <svg class="ic" aria-hidden="true"><use href="#ic-sparkle"></use></svg>
+                        <span>Выгодный способ<small id="gv-minimum"></small></span>
+                    </button>
+                </div>
+                <div id="gv-terms" hidden>
+                    <div class="gv-lead">
+                        <svg class="ic" aria-hidden="true"><use href="#ic-clock"></use></svg>
+                        <div><strong>От 1 до 12 часов с учётом очереди</strong>
+                            <p>Пока ждёте, можно играть. Когда менеджер войдёт на аккаунт, вас отключит от игры. Он напишет, когда можно будет зайти обратно.</p>
+                        </div>
+                    </div>
+                    <details>
+                        <summary>Как проходит первое пополнение?</summary>
+                        <p>После первого входа на ваш аккаунт обычно нужно подождать <b>около 20 минут</b>, иногда до часа.</p>
+                        <p>Если через 2 часа после входа пополнить аккаунт не получится, предложим полный возврат.</p>
+                        <p>Следующие пополнения пройдут намного быстрее, если наше устройство останется в списке доверенных. Это ваш выбор. С доверенного устройства возможен вход без нового кода.</p>
+                        <p>Пока тестируем этот способ. Минимальную сумму считаем до скидок и списания бонусов.</p>
+                    </details>
+                </div>
+            </section>
 
             <h2 class="section-label"><span>2</span>Выберите товары</h2>
             <div class="products-grid" id="products-grid"></div>
@@ -83,6 +112,12 @@
                 </div>
                 <div class="cart-items" id="cart-items-container"></div>
                 <div class="cart-summary">
+                    <div id="gv-summary" hidden aria-live="polite">
+                        <strong>Выгодный способ</strong>
+                        <span id="gv-saving"></span>
+                        <span id="gv-progress"></span>
+                        <progress id="gv-meter" aria-label="До минимальной суммы"></progress>
+                    </div>
                     <div class="total-row"><span>Итого</span><span class="total-amount" id="cart-total-price" aria-live="polite">0 ₽</span></div>
                 </div>
                 <button class="checkout-btn" id="btn-continue" onclick="nextStep()" disabled>Продолжить</button>
@@ -94,6 +129,13 @@
                     <strong>Данные заказа</strong>
                 </div>
                 
+                <div id="gv-confirm" hidden>
+                    <strong>Выгодный способ</strong>
+                    <p>Пока ждёте, можно играть. Когда менеджер войдёт на аккаунт, вас отключит от игры. Он напишет, когда можно вернуться.</p>
+                    <p>Способ пока тестируем. После первого входа обычно нужно подождать около 20 минут, иногда до часа.</p>
+                    <p>Если через 2 часа после входа пополнить аккаунт не получится, предложим полный возврат.</p>
+                    <label><input id="gv-accept" type="checkbox" autocomplete="off">Мне подходит срок от 1 до 12 часов с учётом очереди</label>
+                </div>
                 <div class="section-label">Связь</div>
                 <div class="input-group">
                     <div class="contact-switch" id="contact-switcher">
@@ -184,9 +226,10 @@
     </button>
 
     <script>renderFooter();</script>
-    <script src="main.js?v=20261230-epic"></script>
-    <script src="game-catalog.js?v=20261230-epic"></script>
-    <script src="checkout-form.js?v=20261230-uid"></script>
+    <script src="main.js?v=20270101-value"></script>
+    <script src="game-catalog.js?v=20270101-value"></script>
+    <script src="checkout-form.js?v=20270101-value"></script>
+    <script src="genshin-value.js?v=20270102"></script>
 
     <script>
         // --- ЛОГИКА КОНКРЕТНО ЭТОЙ ИГРЫ (Корзина) ---
@@ -283,6 +326,7 @@
 
         async function checkout() {
             if (checkoutBusy) return;
+            if (window.genshinValue && !window.genshinValue.canSubmit()) return;
             if (Object.keys(cart).length === 0) { alert("Ваша корзина пуста! Добавьте хотя бы один товар."); return; }
             if (!document.getElementById('consent-input') || !document.getElementById('consent-input').checked) { alert("Пожалуйста, подтвердите согласие на обработку персональных данных."); return; }
             const contactInput = (document.getElementById('contact-input').value || '').trim();
@@ -321,6 +365,9 @@
                 choose_method: true   // сервер пришлёт способы оплаты вместо готовой ссылки
             };
 
+            if (window.genshinValue?.active) {
+                Object.assign(payload, window.genshinValue.orderFields());
+            }
             await submitCheckout(payload);
         }
 

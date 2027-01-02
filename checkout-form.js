@@ -154,6 +154,8 @@ function prevStep() {
 
 async function nextStep() {
     const method = currentMethod;
+    const valueOrder = window.genshinValue?.active;
+    if (valueOrder && !window.genshinValue.ready()) return;
     const fields = document.querySelector('#form-' + method + ' [data-checkout-fields]');
     if (!fields.dataset.ready) {
         try {
@@ -165,7 +167,9 @@ async function nextStep() {
             if (!config?.[method]?.length || !config[method].every(key => Object.hasOwn(checkoutFieldLabels, key))) {
                 throw new Error('Missing checkout configuration');
             }
-            if (currentMethod !== method || !Object.keys(cart).length) return;
+            if (currentMethod !== method || !Object.keys(cart).length ||
+                valueOrder !== window.genshinValue?.active ||
+                (valueOrder && !window.genshinValue.ready())) return;
             if (!fields.dataset.ready) {
                 if (method === 'uid' && (!config.uid.includes('uid') ||
                     !Object.hasOwn(uidRules, config.uid_format || 'number'))) throw new Error('Invalid UID configuration');
@@ -238,6 +242,9 @@ async function submitCheckout(payload) {
         });
         const data = await response.json();
         if (!response.ok || data.status !== 'success') {
+            if (payload.offer && [401, 403, 404, 409].includes(response.status)) {
+                window.genshinValue?.invalidate();
+            }
             toast(data.message || data.detail || 'Не удалось оформить заказ. Попробуйте ещё раз.', 'error');
             return;
         }

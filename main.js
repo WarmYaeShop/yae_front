@@ -249,18 +249,32 @@ const REORDER_PAGES = {
     'ZEPETO': '/zepeto',
     'NEW STATE Mobile': '/new-state-mobile'
 };
-function reorder(game, method, items) {
+const VALUE_REORDER_KEY = 'yae.reorder.genshin_value';
+function isValueOrder(order) {
+    // В ответе /orders/status есть способ, но нет названия игры.
+    return order.offer === 'genshin_value' && order.method === 'login' &&
+        (!order.game || order.game === 'Genshin Impact');
+}
+function reorder(game, method, items, offer) {
     const page = REORDER_PAGES[game];
     if (!page) { toast('Эту игру пока нельзя заказать повторно', 'info'); return; }
-    localStorage.setItem('reorder', JSON.stringify({ game, method: method || 'login', items: items || {} }));
+    const request = { game, method: method || 'login', items: items || {} };
+    if (offer === 'genshin_value') {
+        // Старый каталог из кэша не должен подставить товары по обычным ценам.
+        sessionStorage.setItem(VALUE_REORDER_KEY, JSON.stringify({ ...request, offer, ts: Date.now() }));
+    } else {
+        if (game === 'Genshin Impact') sessionStorage.removeItem(VALUE_REORDER_KEY);
+        localStorage.setItem('reorder', JSON.stringify(request));
+    }
     goToPage(page);
 }
 function reorderById(id) {
     const o = (window.__ordersHistory || []).find(x => x.id === id);
     if (!o) return;
-    let items = o.items;
+    const value = isValueOrder(o);
+    let items = value ? o.offer_items : o.items;
     if (typeof items === 'string') { try { items = JSON.parse(items); } catch (e) { items = {}; } }
-    reorder(o.game, o.method, items);
+    reorder(o.game, o.method, items, value ? o.offer : undefined);
 }
 // «Оплатить» в истории заказов: свежая ссылка на оплату для заказов,
 // которые ждут оплаты или завершились ошибкой (старая ссылка могла протухнуть)
@@ -271,13 +285,18 @@ function reorderById(id) {
 let _pay = null, _payTimer = null;
 function _rub(v) { return Number(v).toLocaleString('ru-RU', { maximumFractionDigits: 2 }) + ' ₽'; }
 function openPayModal(d) {
-    _pay = { id: d.order_id, token: d.pay_token, methods: d.methods || [], chosen: null,
+    _pay = { id: d.order_id, token: d.pay_token, methods: d.methods || [], chosen: null, offer: d.offer,
              deadline: d.expires_in != null ? Date.now() + d.expires_in * 1000 : null };
     _pay.attempt = savedPayment(_pay);
     document.getElementById('pay-go').classList.remove('loading');
     document.getElementById('pay-renew').disabled = false;
     document.getElementById('pay-modal').dataset.supportOrder = d.order_id;
     document.getElementById('pay-title').textContent = 'Заказ #S' + d.order_id + ' оформлен';
+    const note = document.querySelector('#pay-modal .pay-note:not(#pay-sbp-help)');
+    if (note) note.textContent = (getSessionToken()
+        ? 'Позже этот заказ можно оплатить в разделе «Мои заказы».'
+        : 'Сохраните номер заказа. Оставьте это окно открытым до оплаты.')
+        + ' Если деньги уже списались, не платите повторно.';
     const base = _pay.methods.find(m => !m.fee);
     document.getElementById('pay-methods').innerHTML = _pay.methods.map(m => {
         // kind — что это за способ (sbp / card / sberpay), provider — чья касса.
@@ -326,8 +345,10 @@ function showPayMethods(selecting) {
     const details = document.getElementById('pay-link-help');
     details.hidden = selecting;
     details.open = false;
-    document.getElementById('pay-sub').textContent = selecting
-        ? 'Выберите способ оплаты' : 'Можно продолжить с того места, где вы остановились.';
+    const value = pay.offer === 'genshin_value';
+    document.getElementById('pay-sub').textContent = value
+        ? 'Выгодный способ ✦ ' + (selecting ? 'Выберите, чем оплатить' : 'Продолжите оплату по прежней ссылке')
+        : (selecting ? 'Выберите способ оплаты' : 'Можно продолжить с того места, где вы остановились.');
     choosePay(pay.attempt?.method || null);
 }
 // Способ выбирается явно — только после этого кнопка оплаты становится активной
@@ -511,8 +532,16 @@ async function repayOrder(id, btn, skipConfirm) {
 }
 
 // Вызывается на странице игры: возвращает данные повтора, если они для этой игры
-function consumeReorder(gameName) {
+function consumeReorder(gameName, supportsOffers = false) {
     try {
+        if (supportsOffers && gameName === 'Genshin Impact') {
+            const pending = sessionStorage.getItem(VALUE_REORDER_KEY);
+            if (pending) {
+                sessionStorage.removeItem(VALUE_REORDER_KEY);
+                const value = JSON.parse(pending);
+                if (value?.game === gameName && isValueOrder(value) && Date.now() - value.ts < 300000) return value;
+            }
+        }
         const r = JSON.parse(localStorage.getItem('reorder') || 'null');
         if (r && r.game === gameName) { localStorage.removeItem('reorder'); return r; }
     } catch (e) {}
@@ -648,14 +677,17 @@ async function refreshOrdersList() {
                 if (o.status === 'Ожидает оплаты' || o.status === 'В обработке') statusColor = '#ffcc00';
                 if (o.status === 'Ошибка оплаты' || o.status === 'Отменен') statusColor = '#ff4d4d';
                 const canPay = o.status === 'Ожидает оплаты' || o.status === 'Ошибка оплаты';
-                const uidPending = o.method === 'uid' && !['Выполнен', 'Отменён', 'Отменен'].includes(o.status);
-                const canReorder = !canPay && !uidPending && REORDER_PAGES[o.game] && o.items && Object.keys(o.items).length;
+                const value = isValueOrder(o);
+                const items = value ? o.offer_items : o.items;
+                const pending = (o.method === 'uid' || value) && !['Выполнен', 'Отменён', 'Отменен'].includes(o.status);
+                const canReorder = !canPay && !pending && REORDER_PAGES[o.game] && items && Object.keys(items).length;
 
                 container.innerHTML += `
                     <div style="background: rgba(20, 15, 25, 0.8); border: 1px solid #3a2b4d; border-radius: 12px; padding: 15px; margin-bottom: 10px; transition: 0.3s;" onmouseover="this.style.borderColor='#ff7eb3'" onmouseout="this.style.borderColor='#3a2b4d'">
                         <div style="display: flex; justify-content: space-between; align-items: center;">
                             <div>
                                 <div style="font-weight: bold; color: #fff; margin-bottom: 5px;">Заказ #S${o.id} <span style="color: #a097b0; font-size: 12px; margin-left: 5px;">${_escHtml(o.game)}</span></div>
+                                ${value ? '<div style="color:#e9b7d3;font-size:13px;margin-bottom:5px">Выгодный способ</div>' : ''}
                                 <div style="color: #ff7eb3; font-weight: bold; font-size: 16px;">${o.total_price} ₽</div>
                             </div>
                             <div style="color: ${statusColor}; font-weight: bold; font-size: 13px; background: rgba(0,0,0,0.3); padding: 5px 10px; border-radius: 8px;">
@@ -664,7 +696,7 @@ async function refreshOrdersList() {
                         </div>
                         ${orderTrackerHTML(o)}
                         ${epicOrderHTML(o)}
-                        ${o.status === 'Уточняем данные' || (uidPending && o.status === 'Оплачен') ? '<p>' + paymentStatusMessage(o) + '</p>' : ''}
+                        ${o.status === 'Уточняем данные' || (pending && o.status === 'Оплачен') ? '<p>' + paymentStatusMessage(o) + '</p>' : ''}
                         ${canPay && o.pay_expires_in ? `<div class="order-pay-left">${icon('clock', 'ic-in')}На оплату осталось ~${Math.max(1, Math.ceil(o.pay_expires_in / 60))} мин</div>` : ''}
                         ${canPay ? `<button onclick="${o.pay_token ? `openPayForOrder(${o.id}, '${o.pay_token}', this)` : `repayOrder(${o.id}, this)`}" style="margin-top: 12px; width: 100%; background: linear-gradient(90deg, #ff4dff, #b300b3); border: none; color: #fff; padding: 10px; border-radius: 9px; font-weight: bold; cursor: pointer; transition: 0.2s; box-shadow: 0 4px 12px rgba(255, 77, 255, 0.25);">${icon('card', 'ic-in ic-white')}Оплатить</button>` : ''}
                         ${canReorder ? `<button onclick="reorderById(${o.id})" style="margin-top: 12px; width: 100%; background: transparent; border: 1px solid #ff7eb3; color: #ff7eb3; padding: 9px; border-radius: 9px; font-weight: bold; cursor: pointer; transition: 0.2s;" onmouseover="this.style.background='rgba(255,126,179,0.12)'" onmouseout="this.style.background='transparent'">${icon('repeat', 'ic-in')}Заказать снова</button>` : ''}
@@ -1515,9 +1547,14 @@ function productLabelHTML(game, name) {
 
 function productCardHTML(name, price, icon, nameDecorator, discounts) {
     const dataName = encodeURIComponent(name);
-    const disc = DISCOUNTS_DATA[name] || (discounts && discounts[name]) || 0;
+    const regular = Number(window.genshinValue?.regularPrice(name)) || 0;
+    const disc = regular ? 0 : DISCOUNTS_DATA[name] || (discounts && discounts[name]) || 0;
     let badge = '', priceHtml = price + ' ₽';
-    if (disc > 0) {
+    if (regular > price) {
+        const percent = window.genshinValue.percent(regular, price);
+        if (percent) badge = `<div class="discount-badge">−${_escHtml(percent)}</div>`;
+        priceHtml = `<span class="old-price" style="white-space:nowrap">${_rub(regular)}</span> <span style="white-space:nowrap">${_rub(price)}</span>`;
+    } else if (disc > 0) {
         const oldP = Math.round(price / (1 - disc / 100));
         badge = `<div class="discount-badge">-${disc}%</div>`;
         priceHtml = `<span class="old-price">${oldP} ₽</span>${price} ₽`;
@@ -1826,6 +1863,9 @@ function stopPaymentConfirmation() {
 function paymentStatusMessage(order) {
     if (order.status === 'Выполнен') return 'Ваш заказ выполнен. Спасибо за покупку!';
     if (order.status === 'Оплачен') {
+        if (isValueOrder(order)) {
+            return 'На весь заказ с учётом очереди уходит от 1 до 12 часов. Пока ждёте, можно играть. Когда менеджер войдёт на аккаунт, вас отключит от игры. Он напишет, когда можно будет зайти обратно.';
+        }
         if (order.method === 'uid') return 'Ждём подтверждения пополнения. Когда оно придёт, статус изменится на «Выполнен». Повторно платить не нужно.';
         if (order.method === 'login' && order.manager_received === true) {
             return 'Менеджер напишет вам по указанному контакту, чтобы согласовать вход в игру.';
@@ -1889,7 +1929,7 @@ function showPaymentConfirmation(orderId, token) {
             if (controller.signal.aborted) return;
             if (order.order_id !== id || !order.status) throw new Error('invalid order status');
             returnModal.dataset.supportOrder = id;
-            reference.textContent = 'Заказ #S' + id;
+            reference.textContent = 'Заказ #S' + id + (isValueOrder(order) ? ' ✦ Выгодный способ' : '');
             reference.hidden = false;
             const unpaid = ['Ожидает оплаты', 'Ошибка оплаты'].includes(order.status);
             resume.hidden = !(cancelledReturn && unpaid);

@@ -1,0 +1,69 @@
+/* Только закрытый выбор на странице Genshin. */
+#genshin-offers [hidden], #genshin-offers[hidden], #gv-confirm[hidden],
+#gv-summary[hidden], #gv-summary [hidden], .gv-active #preorder-box,
+.gv-active #form-login .urgent-label { display:none !important; }
+#genshin-offers { margin-bottom:26px; }
+.gv-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.gv-options button {
+    display:flex; gap:12px; align-items:center; min-width:0;
+    border-radius:17px; padding:16px; text-align:left; font:inherit; font-weight:700;
+    font-size:17px; color:#f9f1fb; background:#1b1524; cursor:pointer;
+    border:1px solid #49344f; transition:border-color .18s,background-color .18s;
+}
+.gv-options button[aria-pressed=true] {
+    background:linear-gradient(112deg,#512946,#2c1c38);
+    border-color:#ff92bf; color:#ffd7e8;
+}
+.gv-options button .ic, .gv-lead .ic { flex:none; width:24px; height:24px; color:#ffadd1; }
+.gv-options small { display:block; font-size:13px; font-weight:400; margin-top:5px; color:#d5bfdc; }
+.gv-options button[aria-pressed=true] small { color:#ffe1ed; }
+.gv-options button:disabled { opacity:.6; }
+@media (hover:hover) { .gv-options button:hover { border-color:#ed9aba; } }
+#gv-terms, #gv-confirm, #gv-summary {
+    color:#e7d8ee; font-size:14px; line-height:1.5;
+    background:linear-gradient(112deg,#291c31,#1c1526); border:1px solid #513653;
+    padding:16px 18px; border-radius:16px;
+}
+#gv-terms { margin-top:12px; }
+#gv-terms strong, #gv-confirm strong { color:#fff5fa; font-size:15px; }
+#gv-terms p, #gv-confirm p { margin:5px 0 0; }
+.gv-lead { display:flex; gap:12px; }
+.gv-lead .ic { width:21px; height:21px; }
+#gv-terms details { margin:10px 0 0 33px; }
+#gv-terms summary { width:fit-content; color:#ffaaca; font-weight:600; cursor:pointer; }
+#gv-terms details p, #gv-confirm p+p { margin-top:9px; }
+#gv-confirm, #gv-summary { margin:0 0 16px; padding:13px 15px; }
+#gv-confirm { font-size:13px; }
+#gv-confirm label { display:flex; gap:9px; cursor:pointer; align-items:flex-start; margin-top:12px; color:#fff; font-weight:600; }
+#gv-accept { flex:none; margin:2px 0 0; width:17px; height:17px; accent-color:#ff88b9; }
+#gv-summary { display:grid; gap:3px; font-size:13px; }
+#gv-summary strong { color:#ffb5d4; font-size:14px; }
+#gv-saving { color:#94efc5; font-weight:600; }
+#gv-meter { display:block; width:100%; overflow:hidden; border:0; border-radius:10px; height:5px; margin:6px 0 3px; background:#48324f; accent-color:#ff91bd; }
+#gv-meter::-webkit-progress-bar { background:#48324f; }
+#gv-meter::-webkit-progress-value { background:linear-gradient(90deg,#ff80bd,#ffc0c6); border-radius:10px; }
+.gv-active .product-price { display:flex; align-items:baseline; gap:6px; flex-wrap:wrap; justify-content:center; }
+.gv-active .product-price .old-price { margin:0; color:#bba5c4; }
+.gv-active .discount-badge { background:#41233f; border:1px solid #a34a7b; color:#ffc0da; box-shadow:none; z-index:1; }
+@media (max-width:680px) {
+    #genshin-offers { margin-bottom:20px; }
+    .gv-options { gap:8px; }
+    .gv-options button { padding:12px 9px; font-size:14px; text-align:center; justify-content:center; border-radius:14px; }
+    .gv-options button .ic { display:none; }
+    .gv-options small { font-size:12px; }
+    #gv-terms { padding:13px; font-size:13px; }
+    #gv-terms strong { font-size:14px; }
+    .gv-lead { gap:8px; }
+    .gv-lead .ic { width:18px; height:18px; }
+    #gv-terms details { margin-left:26px; }
+    .gv-active .product-price { flex-direction:column; gap:2px; align-items:center; }
+}
+@media (max-width:365px) {
+    .gv-options button { padding:11px 3px; font-size:13px; }
+    .gv-options small { font-size:11px; }
+    .gv-active #cart-float-btn { font-size:13px; gap:4px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+    #gv-terms:not([hidden]) { animation:gv-unfold .23s ease-out; }
+    @keyframes gv-unfold { from {opacity:0; transform:translateY(-4px)} }
+}

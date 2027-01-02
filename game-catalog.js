@@ -27,6 +27,10 @@ function readSavedMethod() {
 
 function saveMethodCart() {
     if (!catalogReady) return;
+    if (window.genshinValue?.active) {
+        window.genshinValue.save(cart);
+        return;
+    }
     methodDrafts[currentMethod] = cart;
     saveCartState(GAME_NAME + ':' + currentMethod, currentMethod, cart);
     // Keep the active method, even when its own cart is empty.
@@ -80,6 +84,7 @@ function switchMethod(method) {
 }
 
 function showMethod(method) {
+    if (window.genshinValue?.active && method !== 'login') return;
     currentMethod = method;
     if (GAME_NAME === 'Wuthering Waves') {
         const url = new URL(location.href);
@@ -97,7 +102,7 @@ function showMethod(method) {
         document.getElementById('form-' + name).classList.toggle('active', method === name);
     }
     if (catalogReady) {
-        cart = availableItems(methodDrafts[method]);
+        cart = availableItems(window.genshinValue?.active ? window.genshinValue.draft : methodDrafts[method]);
         renderCurrentCatalog();
         updateCartUI();
     }
@@ -149,6 +154,7 @@ function loadCatalogDetails() {
         if (!catalogReady || !Object.keys(DISCOUNTS_DATA).length) return;
         for (const card of document.querySelectorAll('#products-grid .product-card')) {
             const name = decodeURIComponent(card.querySelector('.buy-btn').dataset.name);
+            if (window.genshinValue?.regularPrice(name)) continue;
             const percent = DISCOUNTS_DATA[name];
             if (!(percent > 0)) continue;
 
@@ -213,6 +219,7 @@ async function requestPrices() {
 }
 
 async function fetchPrices() {
+    const offer = window.genshinValue?.load();
     const grid = document.getElementById('products-grid');
     grid.textContent = 'Загружаем товары…';
     try {
@@ -228,7 +235,9 @@ async function fetchPrices() {
         hidePreloader();
         return;
     }
-    const reorder = consumeReorder(GAME_NAME);
+    const request = consumeReorder(GAME_NAME, !!window.genshinValue);
+    const valueRepeat = request?.offer === 'genshin_value';
+    const reorder = valueRepeat ? null : request;
     if (reorder?.items) {
         if (Object.hasOwn(methodDrafts, reorder.method)) currentMethod = reorder.method;
         methodDrafts[currentMethod] = reorder.items;
@@ -245,6 +254,14 @@ async function fetchPrices() {
     catalogReady = true;
     showMethod(currentMethod);
     hidePreloader();
+    if (window.genshinValue) {
+        // A slow quote must not replace a basket the customer has begun editing.
+        const initial = JSON.stringify(cart);
+        const quote = await offer;
+        const untouched = initial === JSON.stringify(cart) &&
+            !checkoutBusy && !document.getElementById('step-details').classList.contains('active');
+        window.genshinValue.init(quote, request, untouched);
+    }
     if (reorder?.items && Object.keys(cart).length) {
         toast('Товары из прошлого заказа добавлены в корзину 🛒', 'success');
     }
@@ -371,7 +388,8 @@ function updateCartUI() {
     total.dataset.val = sum;
     setCheckoutTotal(sum);
     const tooMany = currentMethod === 'uid' && count > 999;
-    document.getElementById('btn-continue').disabled = empty || tooMany;
+    const shortfall = window.genshinValue?.update(sum) || 0;
+    document.getElementById('btn-continue').disabled = empty || tooMany || shortfall > 0;
     if (tooMany) toast('Уменьшите количество товаров до 999, чтобы продолжить.', 'info');
     document.getElementById('cart-count').textContent = count || '';
     const shortcut = document.getElementById('cart-float-btn');

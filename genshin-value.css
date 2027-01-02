@@ -27,13 +27,10 @@
 #gv-terms { margin-top:12px; }
 #gv-terms strong, #gv-confirm strong { color:#fff5fa; font-size:15px; }
 #gv-terms p, #gv-confirm p { margin:5px 0 0; }
-.gv-times { display:grid; grid-template-columns:1fr 1.3fr; gap:16px; }
 #gv-terms .gv-store { margin:0 0 12px; }
-.gv-times .gv-repeat { padding-left:16px; border-left:1px solid #58394e; }
-#gv-terms .gv-repeat strong, .gv-cart-time b, .gv-repeat b { color:#ffb4d2; }
-#gv-terms .gv-repeat p+p { color:#cfb7d7; font-size:13px; }
+.gv-lead b, .gv-cart-time b { color:#ffb4d2; }
 .gv-lead { display:flex; gap:12px; border-top:1px solid #53364d; margin-top:12px; padding-top:12px; }
-.gv-lead .ic { width:21px; height:21px; }
+.gv-lead .ic { flex:none; width:21px; height:21px; }
 .gv-hours { display:inline; margin:0; padding:0; border:0; font:inherit; font-weight:600; color:#ffb4d2; background:none; cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
 .gv-cart-time { margin-top:5px; border-top:1px solid #53364d; padding-top:8px; }
 #gv-terms details { margin:10px 0 0 33px; }
@@ -60,8 +57,6 @@
     .gv-options small { font-size:12px; }
     #gv-terms { padding:13px; font-size:13px; }
     #gv-terms strong { font-size:14px; }
-    .gv-times { grid-template-columns:1fr; gap:10px; }
-    .gv-times .gv-repeat { padding:9px 11px; border:0; border-radius:11px; background:#ff8abe12; }
     .gv-lead { gap:8px; }
     .gv-lead .ic { width:18px; height:18px; }
     #gv-terms details { margin-left:26px; }

@@ -23,7 +23,7 @@
     <link rel="preload" href="/static/fonts/roboto-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="styles.css?v=20261214-rose">
     <link rel="stylesheet" href="game-styles.css?v=20261214-rose">
-    <link rel="stylesheet" href="genshin-value.css?v=20270102-brief">
+    <link rel="stylesheet" href="genshin-value.css?v=20270102-time">
     <style>
         .astral-note {
             display: block; max-width: 20ch; margin: 5px auto 0;
@@ -133,10 +133,10 @@
                 
                 <div id="gv-confirm" hidden>
                     <strong>Выгодный способ</strong>
+                    <p class="gv-duration">Закладывайте от 40 минут с учётом очереди.</p>
                     <p>Менеджер войдёт в ваш игровой аккаунт. С доверенного устройства он сможет снова войти без нового кода.</p>
                     <p>Пока ждёте, можно играть. Когда менеджер войдёт на аккаунт, вас отключит от игры. Он напишет, когда можно вернуться.</p>
                     <p>Если через 2 часа после входа пополнить аккаунт не получится, предложим полный возврат.</p>
-                    <label><input id="gv-accept" type="checkbox" autocomplete="off">Мне подходит срок от 40 минут с учётом очереди</label>
                 </div>
                 <div class="section-label">Связь</div>
                 <div class="input-group">
@@ -231,7 +231,7 @@
     <script src="main.js?v=20270102-brief"></script>
     <script src="game-catalog.js?v=20270101-value"></script>
     <script src="checkout-form.js?v=20270101-value"></script>
-    <script src="genshin-value.js?v=20270102"></script>
+    <script src="genshin-value.js?v=20270102-time"></script>
 
     <script>
         // --- ЛОГИКА КОНКРЕТНО ЭТОЙ ИГРЫ (Корзина) ---
@@ -328,7 +328,7 @@
 
         async function checkout() {
             if (checkoutBusy) return;
-            if (window.genshinValue && !window.genshinValue.canSubmit()) return;
+            if (window.genshinValue?.active && !window.genshinValue.ready()) return;
             if (Object.keys(cart).length === 0) { alert("Ваша корзина пуста! Добавьте хотя бы один товар."); return; }
             if (!document.getElementById('consent-input') || !document.getElementById('consent-input').checked) { alert("Пожалуйста, подтвердите согласие на обработку персональных данных."); return; }
             const contactInput = (document.getElementById('contact-input').value || '').trim();

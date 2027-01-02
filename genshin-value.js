@@ -32,7 +32,6 @@ window.genshinValue = (() => {
                 sessionStorage.setItem(storageKey, JSON.stringify({items, selected: active, ts: Date.now()}));
             } else {
                 sessionStorage.removeItem(storageKey);
-                byId('gv-accept').checked = false;
             }
         } catch {}
     }
@@ -48,7 +47,6 @@ window.genshinValue = (() => {
         byId('gv-value').setAttribute('aria-pressed', String(value));
         byId('gv-regular').setAttribute('aria-pressed', String(!value));
         for (const id of ['gv-confirm', 'gv-terms', 'gv-summary']) byId(id).hidden = !value;
-        byId('gv-accept').checked = false;
         showMethod('login');
     }
 
@@ -71,7 +69,6 @@ window.genshinValue = (() => {
         byId('gv-minimum').textContent = 'По входу от ' + money(quote.minimum);
         byId('gv-regular').addEventListener('click', () => select(false));
         byId('gv-value').addEventListener('click', () => select(true));
-        byId('gv-accept').addEventListener('change', refreshCheckoutButton);
         byId('genshin-offers').hidden = false;
         byId('method-switcher').style.display = 'none';
         if (currentMethod !== 'login') showMethod('login');
@@ -131,32 +128,22 @@ window.genshinValue = (() => {
             Number(byId('cart-total-price').dataset.val) >= quote.minimum;
     }
 
-    function canSubmit() {
-        if (!active) return true;
-        if (!ready()) return false;
-        if (byId('gv-accept').checked) return true;
-        toast('Подтвердите, что вам подходит срок пополнения.', 'info');
-        byId('gv-accept').focus();
-        return false;
-    }
-
     function invalidate() {
         invalid = true;
         byId('gv-value').disabled = true;
-        byId('gv-accept').checked = false;
         clearCheckoutPassword();
         prevStep();
         updateCartUI();
     }
 
     return {
-        load, init, save, update, ready, canSubmit, invalidate, percent,
+        load, init, save, update, ready, invalidate, percent,
         get active() { return active; },
         get draft() { return draft; },
         regularPrice: name => active ? regular[name] : 0,
         orderFields: () => ({
             offer: 'genshin_value', offer_version: quote.version,
-            offer_terms: byId('gv-accept').checked, is_urgent: false, preorder: false,
+            is_urgent: false, preorder: false,
         }),
     };
 })();

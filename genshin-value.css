@@ -38,8 +38,7 @@
 #gv-terms details p, #gv-confirm p+p { margin-top:9px; }
 #gv-confirm, #gv-summary { margin:0 0 16px; padding:13px 15px; }
 #gv-confirm { font-size:13px; }
-#gv-confirm label { display:flex; gap:9px; cursor:pointer; align-items:flex-start; margin-top:12px; color:#fff; font-weight:600; }
-#gv-accept { flex:none; margin:2px 0 0; width:17px; height:17px; accent-color:#ff88b9; }
+#gv-confirm .gv-duration { color:#ffb4d2; font-weight:600; }
 #gv-summary { display:grid; gap:3px; font-size:13px; }
 #gv-summary strong { color:#ffb5d4; font-size:14px; }
 #gv-saving { color:#94efc5; font-weight:600; }

@@ -284,6 +284,7 @@ function reorderById(id) {
 // способ. pay_token — подпись заказа: гость без входа может оплатить только свой.
 let _pay = null, _payTimer = null;
 function _rub(v) { return Number(v).toLocaleString('ru-RU', { maximumFractionDigits: 2 }) + ' ₽'; }
+const valueRepeatTime = 'Уже пополняли этот аккаунт таким способом? Если наше устройство осталось в доверенных, в рабочее время без очереди обычно хватает 5 минут.';
 function openPayModal(d) {
     _pay = { id: d.order_id, token: d.pay_token, methods: d.methods || [], chosen: null, offer: d.offer,
              deadline: d.expires_in != null ? Date.now() + d.expires_in * 1000 : null };
@@ -297,6 +298,9 @@ function openPayModal(d) {
         ? 'Позже этот заказ можно оплатить в разделе «Мои заказы».'
         : 'Сохраните номер заказа. Оставьте это окно открытым до оплаты.')
         + ' Если деньги уже списались, не платите повторно.';
+    if (note && _pay.offer === 'genshin_value') {
+        note.prepend(valueRepeatTime, document.createElement('br'));
+    }
     const base = _pay.methods.find(m => !m.fee);
     document.getElementById('pay-methods').innerHTML = _pay.methods.map(m => {
         // kind — что это за способ (sbp / card / sberpay), provider — чья касса.
@@ -1864,7 +1868,7 @@ function paymentStatusMessage(order) {
     if (order.status === 'Выполнен') return 'Ваш заказ выполнен. Спасибо за покупку!';
     if (order.status === 'Оплачен') {
         if (isValueOrder(order)) {
-            return 'На весь заказ с учётом очереди уходит от 1 до 12 часов. Пока ждёте, можно играть. Когда менеджер войдёт на аккаунт, вас отключит от игры. Он напишет, когда можно будет зайти обратно.';
+            return 'Покупку оформляем в официальном магазине внутри игры. ' + valueRepeatTime + ' С учётом очереди закладывайте от 1 до 12 часов. Пока ждёте, можно играть. Когда менеджер войдёт, вас отключит от игры. Он напишет, когда можно вернуться.';
         }
         if (order.method === 'uid') return 'Ждём подтверждения пополнения. Когда оно придёт, статус изменится на «Выполнен». Повторно платить не нужно.';
         if (order.method === 'login' && order.manager_received === true) {
